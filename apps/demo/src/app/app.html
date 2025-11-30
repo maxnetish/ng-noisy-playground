@@ -1,2 +1,20 @@
-<app-nx-welcome></app-nx-welcome>
+<input type="file" (change)="fileInputChange($event)"/>
+
+<button (click)="mediaStreamClick($event)">Media stream</button>
+
+<audio
+  #audioElementRef
+  [src]="audioSource()"
+  [srcObject]="audioSourceObject()"
+  controls
+></audio>
+
+<div>
+  <code>
+    {{ mediaStats() | json }}
+  </code>
+</div>
+
+
+
 <router-outlet></router-outlet>

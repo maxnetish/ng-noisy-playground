@@ -2,7 +2,9 @@
   "name": "@ng-noisy-playground/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "start": "nx run demo:serve"
+  },
   "private": true,
   "dependencies": {
     "@angular/common": "~20.3.0",
