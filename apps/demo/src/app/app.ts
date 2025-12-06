@@ -1,11 +1,10 @@
 import { Component, DOCUMENT, inject, signal, viewChild } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { NxWelcome } from './nx-welcome';
 import { interval } from 'rxjs';
 import { JsonPipe } from '@angular/common';
 
 @Component({
-  imports: [NxWelcome, RouterModule, JsonPipe],
+  imports: [RouterModule, JsonPipe],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -94,6 +93,14 @@ export class App {
       });
       // latency ~5ms
       console.log('baseLatency: ', this.audioContext?.baseLatency);
+    }
+  }
+
+  protected async enumDevices() {
+    if (this.windowRef) {
+      const devices = await this.windowRef.navigator.mediaDevices.enumerateDevices();
+
+      console.log(devices);
     }
   }
 }

@@ -2,6 +2,8 @@
 
 <button (click)="mediaStreamClick($event)">Media stream</button>
 
+<button (click)="enumDevices()">Enum</button>
+
 <audio
   #audioElementRef
   [src]="audioSource()"
