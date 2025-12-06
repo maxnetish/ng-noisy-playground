@@ -1,8 +1,6 @@
-<input type="file" (change)="fileInputChange($event)"/>
+<input type="file" (change)="fileInputChange($event)" />
 
 <button (click)="mediaStreamClick($event)">Media stream</button>
-
-<button (click)="enumDevices()">Enum</button>
 
 <audio
   #audioElementRef
@@ -17,6 +15,11 @@
   </code>
 </div>
 
+<ul>
+  @for (entry of mediaDevicesService.mediaDevicesList(); track $index) {
+    <li>{{ entry.kind }}: {{ entry.label }}</li>
+  }
+</ul>
 
 
 <router-outlet></router-outlet>

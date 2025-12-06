@@ -1,7 +1,8 @@
-import { Component, DOCUMENT, inject, signal, viewChild } from '@angular/core';
+import { Component, DOCUMENT, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { interval } from 'rxjs';
 import { JsonPipe } from '@angular/common';
+import { MediaDevicesService } from '@maxnetish/media-devices';
 
 @Component({
   imports: [RouterModule, JsonPipe],
@@ -11,6 +12,8 @@ import { JsonPipe } from '@angular/common';
 })
 export class App {
   private readonly documentRef = inject(DOCUMENT);
+
+  protected readonly mediaDevicesService = inject(MediaDevicesService);
 
   private get windowRef() {
     return this.documentRef.defaultView;
@@ -94,13 +97,10 @@ export class App {
       // latency ~5ms
       console.log('baseLatency: ', this.audioContext?.baseLatency);
     }
+
+    effect(() => {
+      console.log('Media devices: ', this.mediaDevicesService.mediaDevicesList());
+    });
   }
 
-  protected async enumDevices() {
-    if (this.windowRef) {
-      const devices = await this.windowRef.navigator.mediaDevices.enumerateDevices();
-
-      console.log(devices);
-    }
-  }
 }
