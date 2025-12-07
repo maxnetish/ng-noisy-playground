@@ -20,7 +20,11 @@
             "input": "apps/demo/public"
           }
         ],
-        "styles": ["apps/demo/src/styles.scss"]
+        "styles": [
+          "@taiga-ui/core/styles/taiga-ui-theme.less",
+          "@taiga-ui/core/styles/taiga-ui-fonts.less",
+          "apps/demo/src/styles.scss"
+        ]
       },
       "configurations": {
         "production": {

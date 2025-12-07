@@ -3,9 +3,10 @@ import { RouterModule } from '@angular/router';
 import { interval } from 'rxjs';
 import { JsonPipe } from '@angular/common';
 import { MediaDevicesService } from '@maxnetish/media-devices';
+import { TuiRoot } from '@taiga-ui/core';
 
 @Component({
-  imports: [RouterModule, JsonPipe],
+  imports: [RouterModule, JsonPipe, TuiRoot],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -47,7 +48,7 @@ export class App {
       return;
     }
 
-    if(!this.audioContext) {
+    if (!this.audioContext) {
       return;
     }
 
@@ -60,13 +61,13 @@ export class App {
       // this.audioSourceObject.set(stream);
 
       // Wire stream
-      const mediaStreamAudioSourceNode = this.audioContext.createMediaStreamSource(stream);
+      const mediaStreamAudioSourceNode =
+        this.audioContext.createMediaStreamSource(stream);
       mediaStreamAudioSourceNode.connect(this.audioContext.destination);
 
       // We have to call resume() to begin streaming.
       // Required secure context (user must initiate function)
       this.audioContext.resume();
-
     } catch (err) {
       console.warn('Cannot create stream', err);
     }
@@ -92,8 +93,10 @@ export class App {
     }
 
     effect(() => {
-      console.log('Media devices: ', this.mediaDevicesService.mediaDevicesList());
+      console.log(
+        'Media devices: ',
+        this.mediaDevicesService.mediaDevicesList()
+      );
     });
   }
-
 }

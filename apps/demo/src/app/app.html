@@ -1,25 +1,29 @@
-<input type="file" (change)="fileInputChange($event)" />
+<tui-root>
 
-<button (click)="mediaStreamClick($event)">Media stream</button>
+  <input type="file" (change)="fileInputChange($event)" />
 
-<audio
-  #audioElementRef
-  [src]="audioSource()"
-  [srcObject]="audioSourceObject()"
-  controls
-></audio>
+  <button (click)="mediaStreamClick($event)">Media stream</button>
 
-<div>
-  <code>
-    {{ mediaStats() | json }}
-  </code>
-</div>
+  <audio
+    #audioElementRef
+    [src]="audioSource()"
+    [srcObject]="audioSourceObject()"
+    controls
+  ></audio>
 
-<ul>
-  @for (entry of mediaDevicesService.mediaDevicesList(); track $index) {
-    <li>{{ entry.kind }}: {{ entry.label }}</li>
-  }
-</ul>
+  <div>
+    <code>
+      {{ mediaStats() | json }}
+    </code>
+  </div>
+
+  <ul>
+    @for (entry of mediaDevicesService.mediaDevicesList(); track $index) {
+      <li>{{ entry.kind }}: {{ entry.label }}</li>
+    }
+  </ul>
 
 
-<router-outlet></router-outlet>
+  <router-outlet></router-outlet>
+
+</tui-root>
