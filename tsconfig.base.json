@@ -15,7 +15,10 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@maxnetish/media-devices": ["libs/media-devices/src/index.ts"]
+      "@maxnetish/media-devices": ["libs/media-devices/src/index.ts"],
+      "@ng-noisy-playground/audio-context-chart": [
+        "libs/audio-context-chart/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]

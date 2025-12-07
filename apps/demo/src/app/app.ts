@@ -4,9 +4,10 @@ import { interval } from 'rxjs';
 import { JsonPipe } from '@angular/common';
 import { MediaDevicesService } from '@maxnetish/media-devices';
 import { TuiRoot } from '@taiga-ui/core';
+import { AudioNodeConnection, Chart } from '@ng-noisy-playground/audio-context-chart';
 
 @Component({
-  imports: [RouterModule, JsonPipe, TuiRoot],
+  imports: [RouterModule, JsonPipe, TuiRoot, Chart],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -33,6 +34,10 @@ export class App {
 
   protected readonly mediaStats = signal<unknown>(null);
 
+  protected readonly nodes = signal<AudioNode[]>([]);
+
+  protected readonly connections = signal<AudioNodeConnection[]>([]);
+
   protected fileInputChange($event: Event) {
     const eventTarget = $event.target as HTMLInputElement;
     const fileObject = eventTarget.files?.[0];
@@ -53,7 +58,7 @@ export class App {
     }
 
     try {
-      // Latency is too match when play stream in html audio.
+      // Latency is to match when play stream in html audio.
       // But much better when play directly in AudioContext, without <audio> element.
       const stream = await this.mediaDevicesService.openUserMediaStream();
 
@@ -68,6 +73,25 @@ export class App {
       // We have to call resume() to begin streaming.
       // Required secure context (user must initiate function)
       this.audioContext.resume();
+
+      this.nodes.set([
+        mediaStreamAudioSourceNode,
+        this.audioContext.destination,
+      ]);
+
+      this.connections.set([
+        {
+          output: {
+            node: mediaStreamAudioSourceNode,
+            outputIndex: 0,
+          },
+          input: {
+            node: this.audioContext.destination,
+            inputIndex: 0,
+          },
+        }
+      ]);
+
     } catch (err) {
       console.warn('Cannot create stream', err);
     }

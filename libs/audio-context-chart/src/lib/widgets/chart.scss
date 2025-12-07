@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  width: 50%;
+  height: 400px;
+}
+
+:host ::ng-deep {
+  .f-line-alignment {
+
+    .f-line {
+      background-color: violet;
+      width: 100%;
+    }
+  }
+}
