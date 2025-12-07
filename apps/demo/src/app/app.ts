@@ -54,14 +54,7 @@ export class App {
     try {
       // Latency is too match when play stream in html audio.
       // But much better when play directly in AudioContext, without <audio> element.
-      const stream = await this.windowRef.navigator.mediaDevices.getUserMedia({
-        audio: {
-          autoGainControl: false,
-          echoCancellation: false,
-          noiseSuppression: false,
-          // latency: { ideal: 0.0001 },
-        } as any,
-      });
+      const stream = await this.mediaDevicesService.openUserMediaStream();
 
       // this.audioSource.set(null);
       // this.audioSourceObject.set(stream);

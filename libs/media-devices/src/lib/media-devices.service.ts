@@ -14,7 +14,9 @@ export class MediaDevicesService {
   }
 
   /**
-   * Media devices
+   * Media devices.
+   *
+   * List of {@link MediaDeviceInfo} and {@link InputDeviceInfo}
    */
   readonly mediaDevicesList = signal<MediaDeviceInfo[]>([]);
 
@@ -25,6 +27,27 @@ export class MediaDevicesService {
     } catch (e) {
       throw new Error('Cannot instantiate MediaDevicesService');
     }
+  }
+
+  /**
+   * Create {@link https://developer.mozilla.org/en-US/docs/Web/API/MediaStream media stream} from input device.
+   *
+   * default options:
+   * * autoGainControl: false
+   * * echoCancellation: false
+   * * noiseSuppression: false
+   *
+   */
+  openUserMediaStream(options?: MediaTrackConstraints) {
+    return this.mediaDevices.getUserMedia({
+      audio: {
+        autoGainControl: options?.autoGainControl ?? false,
+        echoCancellation: options?.echoCancellation ?? false,
+        noiseSuppression: options?.noiseSuppression ?? false,
+        // default latency is minimal
+        // latency: { ideal: 0.0001 },
+      },
+    });
   }
 
   private enumMediaDevices = async () => {
