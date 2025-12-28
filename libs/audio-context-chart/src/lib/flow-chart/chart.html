@@ -1,0 +1,45 @@
+<f-flow fDraggable>
+  <f-line-alignment [fAlignThreshold]="10"></f-line-alignment>
+  <f-selection-area></f-selection-area>
+
+  <f-canvas fZoom [fZoomStep]="0.025" [fZoomMinimum]="0.5">
+    @for (node of persistentModel(); track node.id) {
+      <div
+        fNode
+        fDragHandle
+        fNodeInput
+        [fInputId]="node.id"
+        fInputConnectableSide="auto"
+        fNodeOutput
+        [fOutputId]="node.id"
+        fOutputConnectableSide="auto"
+        [fNodePosition]="nodePositions()[node.id]"
+        [style.width.px]="nodePositions()[node.id].width"
+        [style.height.px]="nodePositions()[node.id].height"
+        style="border: aqua solid"
+      >
+        NODE {{node.id}}
+      </div>
+    }
+    @for (connection of connections(); track connection.id) {
+      <f-connection
+        [fOutputId]="connection.output.outputNodeId"
+        [fInputId]="connection.input.inputNodeId"
+        [fBehavior]="EFConnectionBehavior.FLOATING"
+        [fReassignDisabled]="true"
+      >
+        <svg viewBox="0 0 6 7" fMarker [type]="EFMarkerType.END"  class="connection-marker"
+             [height]="7" [width]="6"
+             [refX]="5.5" [refY]="3.5" markerUnits="strokeWidth" orient="auto">
+          <path d="M0.000391006 0L6 3.5L0.000391006 7L0.000391006 0Z"/>
+        </svg>
+        <svg viewBox="0 0 6 7" fMarker [type]="EFMarkerType.SELECTED_END"  class="connection-marker"
+             [height]="7" [width]="6"
+             [refX]="5.5" [refY]="3.5" markerUnits="strokeWidth" orient="auto">
+          <path d="M0.000391006 0L6 3.5L0.000391006 7L0.000391006 0Z"/>
+        </svg>
+      </f-connection>
+    }
+
+  </f-canvas>
+</f-flow>

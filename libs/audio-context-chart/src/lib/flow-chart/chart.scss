@@ -1,0 +1,75 @@
+$connectionColor: ButtonBorder;
+$snapConnectionColor: ButtonFace;
+$selectedConnectionColor: ActiveText;
+
+:host {
+  display: block;
+  width: 50%;
+  height: 400px;
+}
+
+
+
+:host ::ng-deep {
+  .f-line-alignment {
+
+    .f-line {
+      background-color: violet;
+      width: 100%;
+    }
+  }
+
+  .f-connection {
+    .f-connection-drag-handle {
+      fill: transparent;
+    }
+
+    .f-connection-selection {
+      fill: none;
+    }
+
+    .f-connection-path {
+      fill: none;
+      stroke: $connectionColor;
+      stroke-width: 2;
+    }
+
+    .f-connection-text,
+    .f-connection-center {
+      fill: $connectionColor;
+      color: $connectionColor;
+    }
+
+    &.f-snap-connection {
+      .f-connection-path {
+        stroke: $snapConnectionColor;
+      }
+    }
+
+    &.f-selected {
+      .f-connection-path {
+        stroke: $selectedConnectionColor;
+      }
+    }
+  }
+
+  .connection-marker {
+    circle,
+    rect,
+    path {
+      fill: $connectionColor;
+    }
+  }
+
+  .f-connection {
+    &.f-selected {
+      .connection-marker {
+        circle,
+        rect,
+        path {
+          fill: $selectedConnectionColor;
+        }
+      }
+    }
+  }
+}

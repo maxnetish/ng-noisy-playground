@@ -1,10 +1,21 @@
-import { Component, DOCUMENT, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  DOCUMENT,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { interval } from 'rxjs';
 import { JsonPipe } from '@angular/common';
 import { MediaDevicesService } from '@maxnetish/media-devices';
 import { TuiRoot } from '@taiga-ui/core';
-import { AudioNodeConnection, Chart } from '@ng-noisy-playground/audio-context-chart';
+import {
+  AudioNodePersistent,
+  AudioNodeType,
+  Chart,
+} from '@ng-noisy-playground/audio-context-chart';
 
 @Component({
   imports: [RouterModule, JsonPipe, TuiRoot, Chart],
@@ -34,9 +45,9 @@ export class App {
 
   protected readonly mediaStats = signal<unknown>(null);
 
-  protected readonly nodes = signal<AudioNode[]>([]);
-
-  protected readonly connections = signal<AudioNodeConnection[]>([]);
+  // protected readonly nodes = signal<AudioNode[]>([]);
+  //
+  // protected readonly connections = signal<AudioNodeConnection[]>([]);
 
   protected fileInputChange($event: Event) {
     const eventTarget = $event.target as HTMLInputElement;
@@ -47,6 +58,26 @@ export class App {
       this.audioSource.set(fileObjectUrl || null);
     }
   }
+
+  // Experiments
+  protected chartPersistentModel: AudioNodePersistent[] = [
+    {
+      id: '1000',
+      type: AudioNodeType.MediaStreamAudioSourceNode,
+      destination: [
+        {
+          id: '1001',
+          inputIndex: 0,
+          outputIndex: 0,
+        },
+      ],
+    },
+    {
+      id: '1001',
+      type: AudioNodeType.MediaStreamAudioSourceNode,
+      destination: [],
+    },
+  ];
 
   async mediaStreamClick($event: PointerEvent) {
     if (!this.windowRef) {
@@ -74,24 +105,23 @@ export class App {
       // Required secure context (user must initiate function)
       this.audioContext.resume();
 
-      this.nodes.set([
-        mediaStreamAudioSourceNode,
-        this.audioContext.destination,
-      ]);
+      // this.nodes.set([
+      //   mediaStreamAudioSourceNode,
+      //   this.audioContext.destination,
+      // ]);
 
-      this.connections.set([
-        {
-          output: {
-            node: mediaStreamAudioSourceNode,
-            outputIndex: 0,
-          },
-          input: {
-            node: this.audioContext.destination,
-            inputIndex: 0,
-          },
-        }
-      ]);
-
+      // this.connections.set([
+      //   {
+      //     output: {
+      //       node: mediaStreamAudioSourceNode,
+      //       outputIndex: 0,
+      //     },
+      //     input: {
+      //       node: this.audioContext.destination,
+      //       inputIndex: 0,
+      //     },
+      //   }
+      // ]);
     } catch (err) {
       console.warn('Cannot create stream', err);
     }
