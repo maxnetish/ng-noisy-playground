@@ -11,9 +11,11 @@ import {
   FFlowModule
 } from '@foblex/flow';
 import { IPoint } from '@foblex/2d';
-import { nanoid } from 'nanoid';
 import { AudioNodePersistent } from '../nodes/common/persistent';
 import { calculateFlowChartLayout } from './calculate-layout';
+import { nodeTypesMap } from './node-types-map';
+import { NgComponentOutlet } from '@angular/common';
+import { IAudioContext } from 'standardized-audio-context';
 
 interface NodeConnection {
   id: string;
@@ -33,13 +35,17 @@ interface NodeWithPosition extends AudioNodePersistent {
 
 @Component({
   selector: 'mx-chart',
-  imports: [FFlowModule],
+  imports: [
+    FFlowModule,
+    NgComponentOutlet,
+  ],
   templateUrl: './chart.html',
   styleUrl: './chart.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Chart {
   readonly persistentModel = model<AudioNodePersistent[]>([]);
+  readonly audioContext = input<IAudioContext>();
 
   protected readonly connections = computed(() => {
     const result: NodeConnection[] = [];
@@ -64,19 +70,20 @@ export class Chart {
   });
 
   protected readonly layout = computed(() => {
-    return calculateFlowChartLayout({nodes: this.persistentModel()});
+    return calculateFlowChartLayout({ nodes: this.persistentModel() });
   });
 
-  protected readonly nodePositions = computed(() => {
+  protected readonly layoutByNode = computed(() => {
     return this.layout().nodes.reduce((acc, entry) => {
       return {
         ...acc,
-        [entry.id]: {...entry},
-      }
+        [entry.id]: { ...entry },
+      };
     }, {} as Record<string, ReturnType<typeof calculateFlowChartLayout>['nodes'][number]>);
-  })
+  });
 
   protected readonly EFConnectionType = EFConnectionType;
   protected readonly EFConnectionBehavior = EFConnectionBehavior;
   protected readonly EFMarkerType = EFMarkerType;
+  protected readonly nodeTypesMap = nodeTypesMap;
 }

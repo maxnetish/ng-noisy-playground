@@ -13,12 +13,15 @@
         fNodeOutput
         [fOutputId]="node.id"
         fOutputConnectableSide="auto"
-        [fNodePosition]="nodePositions()[node.id]"
-        [style.width.px]="nodePositions()[node.id].width"
-        [style.height.px]="nodePositions()[node.id].height"
+        [fNodePosition]="layoutByNode()[node.id]"
+        [style.width.px]="layoutByNode()[node.id].width"
+        [style.height.px]="layoutByNode()[node.id].height"
         style="border: aqua solid"
       >
-        NODE {{node.id}}
+        <ng-container
+          [ngComponentOutlet]="nodeTypesMap[node.type].component"
+          [ngComponentOutletInputs]="{nodeData: node, audioContext: audioContext()}"
+        ></ng-container>
       </div>
     }
     @for (connection of connections(); track connection.id) {

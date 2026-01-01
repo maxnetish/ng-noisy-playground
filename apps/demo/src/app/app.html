@@ -1,30 +1,8 @@
 <tui-root>
 
-  <input type="file" (change)="fileInputChange($event)" />
-
-  <button (click)="mediaStreamClick($event)">Media stream</button>
-
-  <audio
-    #audioElementRef
-    [src]="audioSource()"
-    [srcObject]="audioSourceObject()"
-    controls
-  ></audio>
-
-  <div>
-    <code>
-      {{ mediaStats() | json }}
-    </code>
-  </div>
-
-  <ul>
-    @for (entry of mediaDevicesService.mediaDevicesList(); track $index) {
-      <li>{{ entry.kind }}: {{ entry.label }}</li>
-    }
-  </ul>
-
   <mx-chart
     [persistentModel]="chartPersistentModel"
+    [audioContext]="audioContext"
     style="width: 100%"
   ></mx-chart>
 
