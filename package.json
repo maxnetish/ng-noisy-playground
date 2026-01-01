@@ -28,7 +28,8 @@
     "rxjs": "~7.8.0",
     "standardized-audio-context": "^25.3.77",
     "taiga-ui": "^4.63.0",
-    "zone.js": "0.16.0"
+    "zone.js": "0.16.0",
+    "@ngrx/signals": "^21.0.1"
   },
   "devDependencies": {
     "@angular-devkit/core": "21.0.4",
