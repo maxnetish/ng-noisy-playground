@@ -7,5 +7,4 @@ import { IAudioContext } from 'standardized-audio-context';
 })
 export abstract class ChartAudioNodeBase<T extends AudioNodePersistent> {
   readonly nodeData = model<T>();
-  readonly audioContext = input<IAudioContext>();
 }

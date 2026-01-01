@@ -20,7 +20,7 @@
       >
         <ng-container
           [ngComponentOutlet]="nodeTypesMap[node.type].component"
-          [ngComponentOutletInputs]="{nodeData: node, audioContext: audioContext()}"
+          [ngComponentOutletInputs]="{nodeData: node}"
         ></ng-container>
       </div>
     }

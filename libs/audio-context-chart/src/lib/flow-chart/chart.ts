@@ -15,7 +15,6 @@ import { AudioNodePersistent } from '../nodes/common/persistent';
 import { calculateFlowChartLayout } from './calculate-layout';
 import { nodeTypesMap } from './node-types-map';
 import { NgComponentOutlet } from '@angular/common';
-import { IAudioContext } from 'standardized-audio-context';
 
 interface NodeConnection {
   id: string;
@@ -45,7 +44,7 @@ interface NodeWithPosition extends AudioNodePersistent {
 })
 export class Chart {
   readonly persistentModel = model<AudioNodePersistent[]>([]);
-  readonly audioContext = input<IAudioContext>();
+  // readonly audioContext = input<IAudioContext>();
 
   protected readonly connections = computed(() => {
     const result: NodeConnection[] = [];

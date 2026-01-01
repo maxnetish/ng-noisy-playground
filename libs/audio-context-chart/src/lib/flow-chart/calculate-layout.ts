@@ -1,9 +1,9 @@
 import { AudioNodePersistent } from '../nodes/common/persistent';
-import dagre, { GraphLabel } from '@dagrejs/dagre';
+import dagre, { graphlib, layout, GraphLabel } from '@dagrejs/dagre';
 import { nanoid } from 'nanoid';
 
 export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}) {
-  const graph = new dagre.graphlib.Graph({
+  const graph = new graphlib.Graph({
     // set to true to get a directed graph and false to get
     // an undirected graph. An undirected graph does not treat
     // the order of nodes in an edge as significant. In other words,
@@ -66,7 +66,7 @@ export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}
   });
 
   // Магия
-  dagre.layout(graph);
+  layout(graph);
 
   const outGraphInfo = graph.graph();
 

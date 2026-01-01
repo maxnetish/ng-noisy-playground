@@ -9,7 +9,6 @@ import {
   Chart,
 } from '@ng-noisy-playground/audio-context-chart';
 import { nanoid } from 'nanoid';
-import { AudioContext } from 'standardized-audio-context';
 
 @Component({
   imports: [RouterModule, TuiRoot, Chart],
@@ -27,7 +26,5 @@ export class App {
       ],
     },
   ];
-
-  protected readonly audioContext = new AudioContext();
 
 }
