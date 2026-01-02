@@ -1,3 +1,25 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+}
+
+.top-edge {
+  display: flex;
+  justify-content: space-around;
+  position: absolute;
+  bottom: 100%;
+  width: 100%;
+}
+
+.flowcard-input-nests,
+.flowcard-output-nests {
+  display: flex;
+  gap: 16px;
+}
+
+.input-nest,
+.output-nest {
+  width: 16px;
+  height: 4px;
+  background-color: coral;
 }

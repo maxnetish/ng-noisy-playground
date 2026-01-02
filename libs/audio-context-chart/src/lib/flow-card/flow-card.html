@@ -1,61 +1,24 @@
-<div class="flowcard-ct">
-  <div class="flowcard-header">
-    <ng-content select="[flowcardHeader]"></ng-content>
+<div class="top-edge">
+  <div class="flowcard-input-nests">
+    @for (inputNestId of inputNests(); track inputNestId) {
+      <div class="input-nest"
+           fNodeInput
+           [fInputId]="inputNestId"
+           fInputConnectableSide="top"
+      ></div>
+    }
   </div>
-  <div
-    class="flowcard-body"
-  >
-    <div
-      class="flowcard-inputs-left"
-    >
-      @for (inputNest of inputLeftNests(); track inputNest.inputId) {
-        <div
-          fNodeInput
-          [fInputId]="inputNest.inputId"
-          [fInputConnectableSide]="EFConnectableSide.LEFT"
-          class="flowcard-input-left"
-        ></div>
-      }
-    </div>
-    <div
-      class="flowcard-inputs-top"
-    >
-      @for (inputNest of inputTopNests(); track inputNest.inputId) {
-        <div
-          fNodeInput
-          [fInputId]="inputNest.inputId"
-          [fInputConnectableSide]="EFConnectableSide.TOP"
-          class="flowcard-input-top"
-        ></div>
-      }
-    </div>
-    <div
-      class="flowcard-outputs-right"
-      [class.branching-node]="outputNestsOption()==='branching'"
-    >
-      @for (outputNest of outputRightNests(); track outputNest.outputId; let i = $index) {
-        <div
-          fNodeOutput
-          [fOutputId]="outputNest.outputId || ''"
-          [fOutputConnectableSide]="EFConnectableSide.RIGHT"
-          class="flowcard-output-right"
-        ></div>
-      }
-    </div>
-    <div
-      class="flowcard-outputs-bottom"
-    >
-      @for (outputNest of outputBottomNests(); track outputNest.outputId; let i = $index) {
-        <div
-          fNodeOutput
-          [fOutputId]="outputNest.outputId || ''"
-          [fOutputConnectableSide]="EFConnectableSide.BOTTOM"
-          class="flowcard-output-bottom"
-        ></div>
-      }
-    </div>
-    <div class="flowcard-content">
-      <ng-content></ng-content>
-    </div>
+  <div class="flowcard-output-nests">
+    @for (outputNestId of outputNests(); track outputNestId) {
+      <div class="output-nest"
+           fNodeOutput
+           [fOutputId]="outputNestId"
+           fOutputConnectableSide="top"
+      ></div>
+    }
   </div>
 </div>
+<div class="flowcard-content">
+  <ng-content></ng-content>
+</div>
+

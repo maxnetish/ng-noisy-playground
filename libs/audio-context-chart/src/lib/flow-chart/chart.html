@@ -1,34 +1,30 @@
+<button (click)="addSourceNode()">Add source node</button>
 <f-flow fDraggable>
   <f-line-alignment [fAlignThreshold]="10"></f-line-alignment>
   <f-selection-area></f-selection-area>
 
   <f-canvas fZoom [fZoomStep]="0.025" [fZoomMinimum]="0.5">
-    @for (node of persistentModel(); track node.id) {
-      <div
+    @for (node of store.chartNodes(); track node.id) {
+      <mx-flow-card
         fNode
         fDragHandle
-        fNodeInput
-        [fInputId]="node.id"
-        fInputConnectableSide="auto"
-        fNodeOutput
-        [fOutputId]="node.id"
-        fOutputConnectableSide="auto"
         [fNodePosition]="layoutByNode()[node.id]"
         [style.width.px]="layoutByNode()[node.id].width"
         [style.height.px]="layoutByNode()[node.id].height"
-        style="border: aqua solid"
+        [nodeData]="node"
       >
         <ng-container
-          [ngComponentOutlet]="nodeTypesMap[node.type].component"
+          [ngComponentOutlet]="nodeTypesMap[node.persistentData.type].component"
           [ngComponentOutletInputs]="{nodeData: node}"
         ></ng-container>
-      </div>
+      </mx-flow-card>
     }
     @for (connection of connections(); track connection.id) {
       <f-connection
-        [fOutputId]="connection.output.outputNodeId"
-        [fInputId]="connection.input.inputNodeId"
-        [fBehavior]="EFConnectionBehavior.FLOATING"
+        [fOutputId]="connection.output.outputId"
+        [fInputId]="connection.input.inputId"
+        [fBehavior]="EFConnectionBehavior.FIXED"
+        [fType]="EFConnectionType.SEGMENT"
         [fReassignDisabled]="true"
       >
         <svg viewBox="0 0 6 7" fMarker [type]="EFMarkerType.END"  class="connection-marker"

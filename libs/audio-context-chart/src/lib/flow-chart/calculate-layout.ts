@@ -1,6 +1,7 @@
 import { AudioNodePersistent } from '../nodes/common/persistent';
 import dagre, { graphlib, layout, GraphLabel } from '@dagrejs/dagre';
 import { nanoid } from 'nanoid';
+import { nodeTypesMap } from './node-types-map';
 
 export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}) {
   const graph = new graphlib.Graph({
@@ -49,8 +50,9 @@ export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}
 
   // Накладываем в dagre graph узлы с размерами
   (nodes || []).forEach((entry) => {
-    const width = 300;
-    const height = 200;
+    const nodeTypeInfo = nodeTypesMap[entry.type];
+    const width = nodeTypeInfo.dimentions.width;
+    const height = nodeTypeInfo.dimentions.height;
     graph.setNode(entry.id, {
       id: entry.id,
       width,

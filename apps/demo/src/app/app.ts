@@ -17,14 +17,5 @@ import { nanoid } from 'nanoid';
   styleUrl: './app.scss',
 })
 export class App {
-  // Experiments
-  protected readonly chartPersistentModel: AudioNodePersistent[] = [
-    {
-      id: nanoid(),
-      type: AudioNodeType.MediaStreamAudioSourceNode,
-      destination: [
-      ],
-    },
-  ];
 
 }

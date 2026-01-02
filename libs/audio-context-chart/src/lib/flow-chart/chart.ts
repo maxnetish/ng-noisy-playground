@@ -2,63 +2,64 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  input,
-  model,
+  inject,
 } from '@angular/core';
 import {
   EFConnectionBehavior,
-  EFConnectionType, EFMarkerType,
-  FFlowModule
+  EFConnectionType,
+  EFMarkerType,
+  FFlowModule,
 } from '@foblex/flow';
-import { IPoint } from '@foblex/2d';
-import { AudioNodePersistent } from '../nodes/common/persistent';
 import { calculateFlowChartLayout } from './calculate-layout';
 import { nodeTypesMap } from './node-types-map';
 import { NgComponentOutlet } from '@angular/common';
+import { CONTEXT_DESTINATION, FlowChartStore } from './store';
+import { AudioNodeType } from '../nodes/common/type';
+import { nanoid } from 'nanoid';
+import { FlowCard } from '../flow-card/flow-card';
 
 interface NodeConnection {
   id: string;
   output: {
     outputNodeId: string;
     outputIndex: number;
+    outputId: string;
   };
   input: {
     inputNodeId: string;
     inputIndex: number;
+    inputId: string;
   };
-}
-
-interface NodeWithPosition extends AudioNodePersistent {
-  position: IPoint;
 }
 
 @Component({
   selector: 'mx-chart',
-  imports: [
-    FFlowModule,
-    NgComponentOutlet,
-  ],
+  imports: [FFlowModule, NgComponentOutlet, FlowCard],
+  providers: [FlowChartStore],
   templateUrl: './chart.html',
   styleUrl: './chart.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Chart {
-  readonly persistentModel = model<AudioNodePersistent[]>([]);
   // readonly audioContext = input<IAudioContext>();
+
+  protected readonly store = inject(FlowChartStore);
 
   protected readonly connections = computed(() => {
     const result: NodeConnection[] = [];
 
-    this.persistentModel().forEach((entry) => {
-      (entry.destination || []).forEach((oneDestination) => {
+    this.store.chartNodes().forEach((entry) => {
+      (entry.persistentData.destination || []).forEach((oneDestination) => {
         result.push({
           output: {
             outputNodeId: entry.id,
             outputIndex: oneDestination.outputIndex,
+            outputId: `${entry.id}-${oneDestination.outputIndex}`,
           },
           input: {
             inputNodeId: oneDestination.id,
             inputIndex: oneDestination.inputIndex,
+            inputId: `${oneDestination.id}-${oneDestination.inputIndex}`,
           },
           id: `${entry.id}-${oneDestination.inputIndex}-${oneDestination.id}-${oneDestination.inputIndex}`,
         });
@@ -69,7 +70,9 @@ export class Chart {
   });
 
   protected readonly layout = computed(() => {
-    return calculateFlowChartLayout({ nodes: this.persistentModel() });
+    return calculateFlowChartLayout({
+      nodes: this.store.chartNodes().map((entry) => entry.persistentData),
+    });
   });
 
   protected readonly layoutByNode = computed(() => {
@@ -85,4 +88,18 @@ export class Chart {
   protected readonly EFConnectionBehavior = EFConnectionBehavior;
   protected readonly EFMarkerType = EFMarkerType;
   protected readonly nodeTypesMap = nodeTypesMap;
+
+  protected addSourceNode() {
+    this.store.addMediaStreamAudioSourceNode({
+      type: AudioNodeType.MediaStreamAudioSourceNode,
+      id: nanoid(),
+      destination: [
+        {
+          id: CONTEXT_DESTINATION,
+          outputIndex: 0,
+          inputIndex: 0,
+        },
+      ],
+    });
+  }
 }
