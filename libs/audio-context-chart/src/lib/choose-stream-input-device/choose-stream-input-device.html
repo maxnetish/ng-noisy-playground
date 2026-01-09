@@ -1,0 +1,32 @@
+<button
+  tuiButton
+  tuiChevron
+  type="button"
+  [tuiDropdown]="chooseDeviceDropdownTemplate"
+  [(tuiDropdownOpen)]="chooseDeviceDropdownOpen"
+  iconStart="@tui.audio-waveform"
+  size="s"
+  appearance="outline-grayscale"
+  class="multiline-button"
+  [tuiAppearanceState]="chooseDeviceDropdownOpen() ? 'hover' : null"
+>
+  {{ label() }}
+</button>
+<ng-template #chooseDeviceDropdownTemplate>
+  <tui-data-list
+    size="s"
+    role="menu"
+  >
+    @for(device of availableDevices(); track $index)  {
+      <button
+        tuiOption
+        type="button"
+        appearance="flat"
+        (click)="chooseDevice(device)"
+        role="menuitem"
+      >
+        {{ device.label }}
+      </button>
+    }
+  </tui-data-list>
+</ng-template>

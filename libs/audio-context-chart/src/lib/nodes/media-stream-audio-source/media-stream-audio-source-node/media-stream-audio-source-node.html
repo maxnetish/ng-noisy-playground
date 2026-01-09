@@ -1,2 +1,65 @@
-<p>media-stream-audio-source-node works!</p>
-{{ nodeData()?.id }}
+<div class="title-box">
+  <tui-badge
+    [appearance]="mediaTracksStatusAppearance()"
+    tuiStatus
+  >
+    <h4 tuiTitle="s">
+      Sound stream input
+    </h4>
+  </tui-badge>
+  <div class="buttons-block">
+    <button
+      appearance="action-grayscale"
+      [iconStart]="mutedStateIcon()"
+      size="s"
+      tuiIconButton
+      type="button"
+      (click)="toggleMute()"
+      tuiHintAppearance="dark"
+      tuiHint="Mute"
+    >
+      Mute
+    </button>
+    <button
+      appearance="action-grayscale"
+      iconStart="@tui.settings"
+      size="s"
+      tuiIconButton
+      type="button"
+      (click)="settingsOpen.set(true)"
+    >
+      Settings
+    </button>
+  </div>
+</div>
+
+<div>
+  <mx-choose-stream-input-device
+    [label]="chosenDevice()?.label || 'Choose sound device'"
+    [availableDevices]="audioInputDevices()"
+    (chosen)="chosenInputDevice($event)"
+  ></mx-choose-stream-input-device>
+</div>
+
+<ng-template
+  [(tuiDialog)]="settingsOpen"
+  [tuiDialogOptions]="{label: 'Settings', size: 's'}"
+  let-observer
+>
+  <div class="settings-form">
+
+    <div>
+      <button
+        tuiButton
+        type="button"
+        appearance="primary"
+        size="s"
+        (click)="applySettings()"
+      >
+        Apply
+      </button>
+    </div>
+
+  </div>
+
+</ng-template>

@@ -26,7 +26,7 @@ export const nodeTypesMap: Record<
       | MediaStreamAudioSourceNodeChartComponent
       | AudioDestinationNodeChartComponent
     >;
-    dimentions: {
+    dimensions: {
       width: number;
       height: number;
     },
@@ -36,7 +36,7 @@ export const nodeTypesMap: Record<
 > = {
   [AudioNodeType.MediaStreamAudioSourceNode]: {
     component: MediaStreamAudioSourceNodeChartComponent,
-    dimentions: {
+    dimensions: {
       width: 300,
       height: 200,
     },
@@ -45,9 +45,9 @@ export const nodeTypesMap: Record<
   },
   [AudioNodeType.AudioDestinationNode]: {
     component: AudioDestinationNodeChartComponent,
-    dimentions: {
+    dimensions: {
       width: 200,
-      height: 48,
+      height: 64,
     },
     numberOfInputs: 1,
     numberOfOutputs: 0,

@@ -4,14 +4,15 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { AudioNodePersistent } from '@ng-noisy-playground/audio-context-chart';
 import { AudioNodeViewmodel } from '../nodes/common/viewmodel';
 import { FFlowModule } from '@foblex/flow';
 import { nodeTypesMap } from '../flow-chart/node-types-map';
+import { TuiAppearance } from '@taiga-ui/core';
+import { TuiCardMedium } from '@taiga-ui/layout';
 
 @Component({
   selector: 'mx-flow-card',
-  imports: [FFlowModule],
+  imports: [FFlowModule, TuiAppearance, TuiCardMedium],
   templateUrl: './flow-card.html',
   styleUrl: './flow-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -18,6 +18,11 @@
           {
             "glob": "**/*",
             "input": "apps/demo/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/@taiga-ui/icons/src",
+            "output": "assets/taiga-ui/icons/"
           }
         ],
         "styles": [

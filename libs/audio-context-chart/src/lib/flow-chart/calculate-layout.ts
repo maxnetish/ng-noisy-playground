@@ -4,6 +4,8 @@ import { nanoid } from 'nanoid';
 import { nodeTypesMap } from './node-types-map';
 
 export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}) {
+  // Height of absolute elements that places out of node box
+  const heightOfNodeExtentionElements = 8;
   const graph = new graphlib.Graph({
     // set to true to get a directed graph and false to get
     // an undirected graph. An undirected graph does not treat
@@ -51,8 +53,8 @@ export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}
   // Накладываем в dagre graph узлы с размерами
   (nodes || []).forEach((entry) => {
     const nodeTypeInfo = nodeTypesMap[entry.type];
-    const width = nodeTypeInfo.dimentions.width;
-    const height = nodeTypeInfo.dimentions.height;
+    const width = nodeTypeInfo.dimensions.width;
+    const height = nodeTypeInfo.dimensions.height + heightOfNodeExtentionElements;
     graph.setNode(entry.id, {
       id: entry.id,
       width,

@@ -4,28 +4,46 @@ import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
   providedIn: 'root',
 })
 export class MediaDevicesService {
-  private readonly documentRef = inject(DOCUMENT);
+  readonly #documentRef = inject(DOCUMENT);
 
-  private get mediaDevices() {
-    if (this.documentRef?.defaultView?.navigator.mediaDevices) {
-      return this.documentRef.defaultView.navigator.mediaDevices;
+  get #mediaDevices() {
+    if (this.#documentRef?.defaultView?.navigator.mediaDevices) {
+      return this.#documentRef.defaultView.navigator.mediaDevices;
     }
     throw new Error('Missing mediaDevices: Media Capture and Streams API.');
   }
+
+  get #permissions() {
+    if (this.#documentRef?.defaultView?.navigator?.permissions) {
+      return this.#documentRef.defaultView.navigator.permissions;
+    }
+    throw new Error('Missing permissions: Permissions API.');
+  }
+
+  readonly #mediaDevicesList = signal<MediaDeviceInfo[]>([]);
 
   /**
    * Media devices.
    *
    * List of {@link MediaDeviceInfo} and {@link InputDeviceInfo}
    */
-  readonly mediaDevicesList = signal<MediaDeviceInfo[]>([]);
+  readonly mediaDevicesList = this.#mediaDevicesList.asReadonly();
 
   constructor() {
     try {
-      this.enumMediaDevices();
-      this.mediaDevices.addEventListener('devicechange', this.enumMediaDevices);
+      this.loadMediaDevices();
+      // track changes: devices set
+      this.#mediaDevices.addEventListener('devicechange', this.loadMediaDevices);
+      // track changes: permissions
+      // service can be instantiated before permissions granted
+      this.#permissions.query({
+        // that is permissions for "audio-capture" devices
+        name: 'microphone',
+      }).then((permissionStatus) => {
+        permissionStatus.addEventListener('change', this.#changePermissionListener);
+      });
     } catch (e) {
-      throw new Error('Cannot instantiate MediaDevicesService');
+      console.warn('Cannot instantiate MediaDevicesService', e);
     }
   }
 
@@ -39,20 +57,35 @@ export class MediaDevicesService {
    *
    */
   openUserMediaStream(options?: MediaTrackConstraints) {
-    return this.mediaDevices.getUserMedia({
+    const constraints: MediaStreamConstraints = {
       audio: {
         autoGainControl: options?.autoGainControl ?? false,
         echoCancellation: options?.echoCancellation ?? false,
         noiseSuppression: options?.noiseSuppression ?? false,
-        // default latency is minimal
-        // latency: { ideal: 0.0001 },
+        ...options,
       },
-    });
+    };
+    // DEBUG
+    console.log('getUserMedia with contraints: ', constraints)
+    return this.#mediaDevices.getUserMedia(constraints);
   }
 
-  private enumMediaDevices = async () => {
-    const devices = await this.mediaDevices.enumerateDevices();
-    this.mediaDevicesList.set(devices);
+  /**
+   * Reload media device list
+   */
+  loadMediaDevices = async (args?: unknown) => {
+    const devices = await this.#mediaDevices.enumerateDevices();
+    // DEBUG
+    console.log('Enum media devices: ', args, devices);
+    this.#mediaDevicesList.set(devices);
+  }
+
+  #changePermissionListener = (e?: unknown) => {
+    // Why setTimeout?
+    // Because some browsers (Firefox) update device list async after change permissions
+    setTimeout(() => {
+      this.loadMediaDevices(e);
+    }, 250);
   }
 
 }

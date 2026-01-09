@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+.multiline-button[tuiButton] {
+  white-space: unset;
+  block-size: unset;
+  min-block-size: var(--t-size);
+  inline-size: 100%;
+}
