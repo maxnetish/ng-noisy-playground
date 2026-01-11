@@ -46,20 +46,11 @@
   [tuiDialogOptions]="{label: 'Settings', size: 's'}"
   let-observer
 >
-  <div class="settings-form">
+  <mx-media-stream-track-form
+    [track]="mediaTracks()[0]"
+    (commitSettings)="applyTrackSettings($event, mediaTracks()[0])"
+  ></mx-media-stream-track-form>
 
-    <div>
-      <button
-        tuiButton
-        type="button"
-        appearance="primary"
-        size="s"
-        (click)="applySettings()"
-      >
-        Apply
-      </button>
-    </div>
 
-  </div>
 
 </ng-template>

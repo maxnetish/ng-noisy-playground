@@ -1,0 +1,77 @@
+<div class="settings-form">
+
+  <ng-container [formGroup]="form">
+    <ng-container formArrayName="settings">
+      @for (setting of (formSettingsValue() || []); track setting.meta?.code; let ind = $index) {
+        <ng-container [formGroupName]="ind">
+          @switch (setting.meta?.controlType) {
+            @case ('num') {
+              <tui-textfield
+                tuiTextfieldSize="m"
+                [tuiTextfieldCleaner]="false"
+              >
+                <label>{{ setting.meta?.name }}</label>
+                <input
+                  tuiInputNumber
+                  formControlName="value"
+                  [max]="setting.meta?.numberOptions?.max || null"
+                  [min]="setting.meta?.numberOptions?.min || null"
+                  [tuiNumberFormat]="{precision: setting.meta?.numberOptions?.precision, decimalMode: 'pad', rounding: 'round'}"
+                />
+              </tui-textfield>
+            }
+            @case ('select') {
+              <tui-textfield
+                tuiChevron
+                tuiTextfieldSize="m"
+                [tuiTextfieldCleaner]="false"
+                [stringify]="optionToLabel"
+              >
+                <label>{{ setting.meta?.name }}</label>
+                <input
+                  tuiSelect
+                  formControlName="value"
+                />
+                <tui-data-list *tuiTextfieldDropdown>
+                  @for (option of setting.meta?.selectOptions; track option.code) {
+                    <button
+                      new
+                      tuiOption
+                      type="button"
+                      [value]="option.value"
+                    >
+                      {{ option.name }}
+                    </button>
+                  }
+                </tui-data-list>
+              </tui-textfield>
+            }
+            @default {
+              <tui-textfield tuiTextfieldSize="s">
+                <label>{{ setting.meta?.name }}</label>
+                <input
+                  tuiTextfield
+                  formControlName="value"
+                />
+              </tui-textfield>
+            }
+          }
+
+        </ng-container>
+      }
+    </ng-container>
+  </ng-container>
+
+  <div>
+    <button
+      tuiButton
+      type="button"
+      appearance="primary"
+      size="s"
+      (click)="applySettings()"
+    >
+      Apply
+    </button>
+  </div>
+
+</div>

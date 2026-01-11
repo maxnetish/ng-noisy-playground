@@ -17,6 +17,7 @@ import { MediaStreamAudioSourceNodePersistent } from '../persistent';
 import { IAudioContext, IMediaStreamAudioSourceNode } from 'standardized-audio-context';
 import { JsonPipe } from '@angular/common';
 import { ChooseStreamInputDevice } from '../../../choose-stream-input-device/choose-stream-input-device';
+import { MediaStreamTrackForm } from '../media-stream-track-form/media-stream-track-form';
 
 @Component({
   imports: [
@@ -29,6 +30,7 @@ import { ChooseStreamInputDevice } from '../../../choose-stream-input-device/cho
     JsonPipe,
     ChooseStreamInputDevice,
     TuiHint,
+    MediaStreamTrackForm,
   ],
   templateUrl: './media-stream-audio-source-node.html',
   styleUrl: './media-stream-audio-source-node.scss',
@@ -157,6 +159,19 @@ export class MediaStreamAudioSourceNodeChartComponent extends ChartAudioNodeBase
         ...mediaStreamAudioSourceNodeData,
         deviceId: device.deviceId,
       });
+    }
+  }
+
+  protected async applyTrackSettings($event: MediaTrackConstraints, track:  MediaStreamTrack) {
+    try {
+      console.log('apply track constraints: ', $event);
+      // TODO В Хроме это не работает
+      //  см. https://issues.chromium.org/issues/390804131
+      //  Предлагается пересоздавать стрим через getUserMedia
+      const result = await track.applyConstraints($event);
+      this.settingsOpen.set(false);
+    } catch (e) {
+      console.warn('Apply track settings failed.', e);
     }
   }
 }
