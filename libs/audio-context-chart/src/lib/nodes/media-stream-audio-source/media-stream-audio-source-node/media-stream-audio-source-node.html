@@ -1,44 +1,27 @@
-<div class="title-box">
-  <tui-badge
-    [appearance]="mediaTracksStatusAppearance()"
-    tuiStatus
-  >
-    <h4 tuiTitle="s">
-      Sound stream input
-    </h4>
-  </tui-badge>
-  <div class="buttons-block">
-    <button
-      appearance="action-grayscale"
-      [iconStart]="mutedStateIcon()"
-      size="s"
-      tuiIconButton
-      type="button"
-      (click)="toggleMute()"
-      tuiHintAppearance="dark"
-      tuiHint="Mute"
-    >
-      Mute
-    </button>
-    <button
-      appearance="action-grayscale"
-      iconStart="@tui.settings"
-      size="s"
-      tuiIconButton
-      type="button"
-      (click)="settingsOpen.set(true)"
-    >
-      Settings
-    </button>
-  </div>
-</div>
-
 <div>
-  <mx-choose-stream-input-device
-    [label]="chosenDevice()?.label || 'Choose sound device'"
-    [availableDevices]="audioInputDevices()"
-    (chosen)="chosenInputDevice($event)"
-  ></mx-choose-stream-input-device>
+  @for(entry of mediaTracksInfo(); track entry.track.id) {
+    <tui-chip class="track-chip" [appearance]="entry.statusAppearance" size="s">
+      <div class="track-label" tuiFade [title]="entry.track.label">{{ entry.track.label }}</div>
+      <button
+        iconStart="@tui.settings"
+        tuiIconButton
+        type="button"
+        (click.stop)="openTrackSettings(entry.track)"
+        title="Settings"
+      >
+        Settings
+      </button>
+      <button
+        [iconStart]="entry.mutedStateIcon"
+        tuiIconButton
+        type="button"
+        (click.stop)="toggleTrackMuted(entry.track)"
+        title="Mute"
+      >
+        Mute
+      </button>
+    </tui-chip>
+  }
 </div>
 
 <ng-template
@@ -47,10 +30,7 @@
   let-observer
 >
   <mx-media-stream-track-form
-    [track]="mediaTracks()[0]"
-    (commitSettings)="applyTrackSettings($event, mediaTracks()[0])"
+    [track]="chosenMediaTrack()"
+    (commitSettings)="applyTrackSettings($event, chosenMediaTrack()!)"
   ></mx-media-stream-track-form>
-
-
-
 </ng-template>

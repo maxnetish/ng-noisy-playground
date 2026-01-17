@@ -16,3 +16,12 @@
   display: flex;
   gap: 16px;
 }
+
+.track-chip {
+  inline-size: 100%;
+}
+
+tui-chip > .track-label {
+  max-inline-size: unset;
+  flex-grow: 1;
+}
