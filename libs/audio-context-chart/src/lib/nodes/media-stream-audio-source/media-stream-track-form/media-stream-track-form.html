@@ -1,6 +1,35 @@
 <div class="settings-form">
 
   <ng-container [formGroup]="form">
+    <tui-textfield
+      tuiChevron
+      tuiTextfieldSize="m"
+      [tuiTextfieldCleaner]="false"
+      [stringify]="deviceToLabel"
+    >
+      <label>Device</label>
+      <input
+        tuiSelect
+        formControlName="deviceId"
+      />
+      <tui-data-list *tuiTextfieldDropdown>
+        <tui-opt-group>
+          @for (entry of mediaDeviceOptions(); track $index) {
+            <button
+              new
+              tuiOption
+              type="button"
+              [value]="entry.deviceId"
+            >
+              {{ entry.label }}
+            </button>
+          }
+        </tui-opt-group>
+      </tui-data-list>
+
+
+    </tui-textfield>
+
     <ng-container formArrayName="settings">
       @for (setting of (formSettingsValue() || []); track setting.meta?.code; let ind = $index) {
         <ng-container [formGroupName]="ind">
@@ -25,7 +54,7 @@
                 tuiChevron
                 tuiTextfieldSize="m"
                 [tuiTextfieldCleaner]="false"
-                [stringify]="optionToLabel"
+                [stringify]="optionSettingToLabel"
               >
                 <label>{{ setting.meta?.name }}</label>
                 <input

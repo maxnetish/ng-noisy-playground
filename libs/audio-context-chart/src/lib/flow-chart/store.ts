@@ -124,9 +124,7 @@ export const FlowChartStore = signalStore(
         }
 
         try {
-          const stream = await mediaDevicesService.openUserMediaStream({
-            deviceId: model.deviceId,
-          });
+          const stream = await mediaDevicesService.openUserMediaStream(model.constraints);
 
           const audioNode = new MediaStreamAudioSourceNode(audioContext, {
             mediaStream: stream,
@@ -158,6 +156,8 @@ export const FlowChartStore = signalStore(
           console.warn('Cannot create MediaStreamAudioSourceNode', error);
         }
       },
+      // Установка constraints не всегда работает. Бразуер может открыть track один хрен
+      // по своему. Особенно в хроме не все применяется.
       async updateMediaStreamAudioSourceNode(
         model: MediaStreamAudioSourceNodePersistent,
       ) {
@@ -188,48 +188,39 @@ export const FlowChartStore = signalStore(
         let newAudioNode: IMediaStreamAudioSourceNode<IAudioContext>;
 
         const constraints = {
-          deviceId: model.deviceId
-            ? {
-              exact: model.deviceId,
-            }
-            : model.deviceId,
-          noiseSuppression: false,
-          echoCancellation: false,
-          autoGainControl: false,
+          ...model.constraints,
         };
 
         try {
-          if (model.deviceId) {
-            const stream = await mediaDevicesService.openUserMediaStream(constraints);
-            // DEBUG
-            console.log('Opened media stream: ', stream);
-            if (stream) {
-              // TODO
-              //  В Сафари некорректно работает upmix:
-              //  стрим из микрофонного входа создается с двумя channels,
-              //  но реально звук идет из одного левого канала.
-              //  В Хроме, Фаерфоксе такая нода дает выход на оба канала.
-              //  Стрим дает моно 1 канал, нода в режиме speaker должна сделать из него два канала
-              //  но в Сафари нет.
-              //  В сафари надо добавлять явно ChannelMergerNode или GainNode в этом случае.
-              newAudioNode = new MediaStreamAudioSourceNode(audioContext, {
-                mediaStream: stream,
-              });
-              model.destination.forEach((entryDestination) => {
-                const connectionTarget = store
-                  .chartNodes()
-                  .find((entryNode) => entryNode.id === entryDestination.id);
-                if (connectionTarget?.audioNode) {
-                  // DEBUG
-                  console.log('Connect new audio node to: ', connectionTarget.audioNode);
-                  newAudioNode.connect(
-                    connectionTarget.audioNode,
-                    entryDestination.outputIndex,
-                    entryDestination.inputIndex,
-                  );
-                }
-              });
-            }
+          const stream = await mediaDevicesService.openUserMediaStream(constraints);
+          // DEBUG
+          console.log('Opened media stream: ', stream);
+          if (stream) {
+            // TODO
+            //  В Сафари некорректно работает upmix:
+            //  стрим из микрофонного входа создается с двумя channels,
+            //  но реально звук идет из одного левого канала.
+            //  В Хроме, Фаерфоксе такая нода дает выход на оба канала.
+            //  Стрим дает моно 1 канал, нода в режиме speaker должна сделать из него два канала
+            //  но в Сафари нет.
+            //  В сафари надо добавлять явно ChannelMergerNode или GainNode в этом случае.
+            newAudioNode = new MediaStreamAudioSourceNode(audioContext, {
+              mediaStream: stream,
+            });
+            model.destination.forEach((entryDestination) => {
+              const connectionTarget = store
+                .chartNodes()
+                .find((entryNode) => entryNode.id === entryDestination.id);
+              if (connectionTarget?.audioNode) {
+                // DEBUG
+                console.log('Connect new audio node to: ', connectionTarget.audioNode);
+                newAudioNode.connect(
+                  connectionTarget.audioNode,
+                  entryDestination.outputIndex,
+                  entryDestination.inputIndex,
+                );
+              }
+            });
           }
 
           patchState(store, (state) => {
@@ -245,7 +236,6 @@ export const FlowChartStore = signalStore(
               audioNode: newAudioNode,
               persistentData: {
                 ...currentModel,
-                deviceId: model.deviceId,
               } as MediaStreamAudioSourceNodePersistent,
             });
             return {

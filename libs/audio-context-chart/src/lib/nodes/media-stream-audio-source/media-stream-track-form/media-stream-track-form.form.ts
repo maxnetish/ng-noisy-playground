@@ -19,6 +19,14 @@ export const capabilityOptionMapping: Record<string, string> = {
   ['remote-only']: 'Remote',
 };
 
+// Params for number input controls by capability code.
+// If omitted, we try to assume params by capability options
+const capabilityNumberOption: Record<string, MediaStreamAudioTrackSettingMeta['numberOptions']> = {
+  volume: {
+    precision: 2,
+  },
+};
+
 export type MediaStreamAudioTrackForm = ReturnType<typeof createMediaStreamAudioTrackForm>;
 
 export interface MediaStreamAudioTrackSettingMeta {
@@ -80,7 +88,7 @@ export function applyCapabilitiesAndSettingsToForm({ form, capabilites, settings
         code: code,
         controlType: extractSettingControlType({ capability }),
         name: capabilityNameMapping[code] || code,
-        numberOptions: extractNumberOptions({ capability, value: extractedValue }),
+        numberOptions: extractNumberOptions({ capability, value: extractedValue, capabilityCode: code }),
         selectOptions: extractSelectOptions({ capability }),
       }),
     });
@@ -112,11 +120,19 @@ export function mediaStreamAudioTrackFormToMediaTrackConstraints({ form }: {
   const result: MediaTrackConstraints = {};
   const formValue = form.value;
 
-  result.deviceId = formValue.deviceId || undefined;
+  result.deviceId = formValue.deviceId
+    ? {
+      exact: formValue.deviceId,
+    }
+    : undefined;
 
   formValue.settings?.forEach((settingValue) => {
     if (settingValue.meta?.code) {
-      (result as any)[settingValue.meta.code] = settingValue.value;
+      if (settingValue) {
+        (result as any)[settingValue.meta.code] = {
+          ideal: settingValue.value,
+        };
+      }
     }
   });
 
@@ -170,15 +186,20 @@ function extractSelectOptions({ capability }: {
   return [];
 }
 
-function extractNumberOptions({ capability, value }: {
+function extractNumberOptions({ capability, value, capabilityCode }: {
   capability: any;
   value?: number;
+  capabilityCode?: string;
 }): MediaStreamAudioTrackSettingMeta['numberOptions'] {
   if (capability && !Array.isArray(capability)) {
-    const max = capability.max || 0;
-    const min = capability.min || 0;
+    const forceNumberOptions = capabilityCode
+      ? capabilityNumberOption[capabilityCode]
+      : null;
+    const max = capability.max || forceNumberOptions?.max || 0;
+    const min = capability.min || forceNumberOptions?.min || 0;
     const range = max - min;
-    const precision = Math.max(precisionOfNumber(max), precisionOfNumber(min), precisionOfNumber(value || 0));
+    const precision = Math.max(precisionOfNumber(max), precisionOfNumber(min), precisionOfNumber(value || 0)) || forceNumberOptions?.precision || 0;
+
     return {
       min,
       max,

@@ -39,7 +39,8 @@ export class Chart {
     this.store.addMediaStreamAudioSourceNode({
       type: AudioNodeType.MediaStreamAudioSourceNode,
       id: nanoid(),
-      deviceId: undefined,
+      // deviceId: undefined,
+      constraints: {},
       destination: [
         {
           id: CONTEXT_DESTINATION,

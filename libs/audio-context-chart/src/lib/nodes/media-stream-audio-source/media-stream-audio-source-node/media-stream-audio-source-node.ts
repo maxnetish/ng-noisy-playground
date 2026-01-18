@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { computedStreamTracks } from '@maxnetish/media-devices';
 import { IAudioContext, IMediaStreamAudioSourceNode } from 'standardized-audio-context';
 import { MediaStreamTrackForm } from '../media-stream-track-form/media-stream-track-form';
+import { AudioNodeType } from '../../common/type';
 
 @Component({
   imports: [
@@ -61,10 +62,17 @@ export class MediaStreamAudioSourceNodeChartComponent extends ChartAudioNodeBase
   protected async applyTrackSettings($event: MediaTrackConstraints, track:  MediaStreamTrack) {
     try {
       console.log('apply track constraints: ', $event);
-      // TODO В Хроме это не работает
+      // В Хроме track.applyConstraints не работает
       //  см. https://issues.chromium.org/issues/390804131
       //  Предлагается пересоздавать стрим через getUserMedia
-      const result = await track.applyConstraints($event);
+      // const result = await track.applyConstraints($event);
+      const nodeData = this.nodeData()!;
+      await this.store.updateMediaStreamAudioSourceNode({
+        type: AudioNodeType.MediaStreamAudioSourceNode,
+        id: nodeData.id,
+        constraints: $event,
+        destination: nodeData.persistentData.destination,
+      });
       this.settingsOpen.set(false);
     } catch (e) {
       console.warn('Apply track settings failed.', e);
