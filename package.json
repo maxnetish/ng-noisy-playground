@@ -20,6 +20,7 @@
     "@dagrejs/dagre": "^1.1.8",
     "@foblex/flow": "^17.9.81",
     "@ngrx/signals": "^21.0.1",
+    "@taiga-ui/addon-mobile": "^4.63.0",
     "@taiga-ui/cdk": "^4.63.0",
     "@taiga-ui/core": "^4.63.0",
     "@taiga-ui/event-plugins": "^4.7.0",

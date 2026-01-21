@@ -6,7 +6,7 @@ import {
   withMethods, withProps,
   withState,
 } from '@ngrx/signals';
-import { AudioNodeViewmodel } from '../nodes/common/viewmodel';
+import { AudioNodeChartModel } from '../nodes/common/viewmodel';
 import {
   AudioContext,
   IAudioContext,
@@ -25,11 +25,13 @@ import { MediaDevicesService } from '@maxnetish/media-devices';
 import {
   IMinimalBaseAudioContextEventMap,
 } from 'standardized-audio-context/src/interfaces/minimal-base-audio-context-event-map';
+import { MediaStreamAudioSourceNodeChartModel } from '../nodes/media-stream-audio-source/viewmodel';
+import { AudioDestinationNodeChartModel } from '../nodes/audio-destination/viewmodel';
 
 export const CONTEXT_DESTINATION = 'CONTEXT_DESTINATION';
 
 interface FlowChartState {
-  chartNodes: AudioNodeViewmodel[];
+  chartNodes: AudioNodeChartModel[];
   audioContext: IAudioContext | null;
   audioSupported: boolean;
   audioContextState: TAudioContextState | null;
@@ -83,15 +85,15 @@ export const FlowChartStore = signalStore(
       effect(() => {
         const audioContext = store.audioContext();
         if (audioContext) {
-          const destination: AudioNodeViewmodel = {
-            id: CONTEXT_DESTINATION,
-            persistentData: {
+          const destination = new AudioDestinationNodeChartModel(
+            CONTEXT_DESTINATION,
+            {
               id: CONTEXT_DESTINATION,
               destination: [],
               type: AudioNodeType.AudioDestinationNode,
             },
-            audioNode: audioContext.destination,
-          };
+            audioContext.destination,
+          );
 
           patchState(store, (state) => {
             return {
@@ -141,11 +143,11 @@ export const FlowChartStore = signalStore(
             ...model,
           };
 
-          const node: AudioNodeViewmodel = {
-            persistentData: persistentData,
-            id: model.id,
-            audioNode: audioNode,
-          };
+          const node = new MediaStreamAudioSourceNodeChartModel(
+            model.id,
+            persistentData,
+            audioNode,
+          );
 
           patchState(store, (state) => {
             return {
@@ -231,13 +233,13 @@ export const FlowChartStore = signalStore(
               ...state.chartNodes.slice(0, currentNodeIndex),
               ...state.chartNodes.slice(currentNodeIndex + 1),
             ];
-            newChartNodes.push({
-              ...currentNode,
-              audioNode: newAudioNode,
-              persistentData: {
-                ...currentModel,
-              } as MediaStreamAudioSourceNodePersistent,
-            });
+            newChartNodes.push(
+              new MediaStreamAudioSourceNodeChartModel(
+                currentNode.id,
+                {...currentModel},
+                newAudioNode,
+              )
+            );
             return {
               chartNodes: newChartNodes,
             };
@@ -247,6 +249,41 @@ export const FlowChartStore = signalStore(
           console.warn(`Cannot update node ${model.id}`, e);
         }
       },
+      /**
+       * Removes node from chart by node id.
+       */
+      removeNode({id}: {id: string}) {
+        const nodeToRemove = (store.chartNodes() || []).find((entry) => entry.id === id);
+
+        if(!nodeToRemove) {
+          throw new Error(`Node ${id} not found.`);
+        }
+
+        // Remove connections
+        nodeToRemove.persistentData.destination.forEach((dest) => {
+          const nodeToDisconnect = (store.chartNodes() || []).find((entry) => entry.id === dest.id);
+
+          if(!nodeToDisconnect) {
+            throw new Error(`Node ${dest.id} not found.`);
+          }
+
+          if (!nodeToDisconnect.audioNode) {
+            throw new Error(`Missed AudioNode in node ${dest.id}.`);
+          }
+
+          nodeToRemove.audioNode?.disconnect(nodeToDisconnect?.audioNode, dest.outputIndex, dest.inputIndex);
+        });
+
+        patchState(store, (state) => {
+          const updatedNodes = state.chartNodes.filter((entry) => entry !== nodeToRemove);
+          return {
+            chartNodes: updatedNodes,
+          };
+        })
+
+        // dispose
+        nodeToRemove.dispose();
+      }
     };
   }),
   withComputed((store) => {

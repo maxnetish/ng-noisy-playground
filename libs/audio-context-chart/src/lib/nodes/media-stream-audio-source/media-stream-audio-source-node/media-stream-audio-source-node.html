@@ -1,5 +1,22 @@
+<div class="title-box">
+  <tui-chip size="s" iconStart="@tui.audio-waveform">
+    Input sound stream
+  </tui-chip>
+  <button
+    iconStart="@tui.circle-x"
+    tuiIconButton
+    size="s"
+    appearance="action-grayscale"
+    type="button"
+    (click.stop)="deleteNode()"
+    title="Delete"
+  >
+    Delete
+  </button>
+</div>
+
 <div>
-  @for(entry of mediaTracksInfo(); track entry.track.id) {
+  @for (entry of mediaTracksInfo(); track entry.track.id) {
     <tui-chip class="track-chip" [appearance]="entry.statusAppearance" size="s">
       <div class="track-label" tuiFade [title]="entry.track.label">{{ entry.track.label }}</div>
       <button

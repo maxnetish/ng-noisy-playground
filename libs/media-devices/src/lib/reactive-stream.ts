@@ -12,7 +12,7 @@ const mediaStreamTrackListeners = new WeakMap<MediaStreamTrack, { [K in keyof Me
  * Fires after change `MediaStream`, after tracks add or remove, after track events.
  * Should call in `Inject` context, else throws exception.
  */
-export function computedStreamTracks({ mediaStreamSignal }: { mediaStreamSignal: Signal<MediaStream> }) {
+export function computedStreamTracks({ mediaStreamSignal }: { mediaStreamSignal: Signal<MediaStream | null> }) {
   const tracksSignal = signal<MediaStreamTrack[]>(mediaStreamSignal()?.getTracks() || []);
 
   // DEBUG

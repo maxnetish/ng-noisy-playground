@@ -4,7 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
-import { AudioNodeViewmodel } from '../nodes/common/viewmodel';
+import { AudioNodeChartModel } from '../nodes/common/viewmodel';
 import { FFlowModule } from '@foblex/flow';
 import { nodeTypesMap } from '../flow-chart/node-types-map';
 import { TuiAppearance } from '@taiga-ui/core';
@@ -18,7 +18,7 @@ import { TuiCardMedium } from '@taiga-ui/layout';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FlowCard {
-  readonly nodeData = input<AudioNodeViewmodel>();
+  readonly nodeData = input<AudioNodeChartModel>();
 
   protected readonly nodeTypeInfo = computed(() => {
     const nodeData = this.nodeData();
