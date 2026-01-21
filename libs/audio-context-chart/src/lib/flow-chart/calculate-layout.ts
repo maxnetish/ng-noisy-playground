@@ -43,7 +43,7 @@ export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}
     // Number of pixels to use as a margin around the left and right of the graph.
     marginx: 48,
     // Number of pixels to use as a margin around the top and bottom of the graph.
-    marginy: 96,
+    marginy: 48,
     // If set to greedy, uses a greedy heuristic for finding a feedback arc
     // set for a graph. A feedback arc set is a set of edges that can be
     // removed to make a graph acyclic.
