@@ -46,18 +46,21 @@
 </div>
 
 <div class="chart-pain">
-  <f-flow fDraggable>
+  <f-flow fDraggable (fCreateConnection)="addConnection($event)">
     <f-line-alignment [fAlignThreshold]="10"></f-line-alignment>
     <f-selection-area></f-selection-area>
 
     <f-canvas fZoom [fZoomStep]="0.025" [fZoomMinimum]="0.5">
+
+      <!-- Nodes -->
       @for (node of store.chartNodes(); track node.id) {
         @let layout = store.layoutByNode()[node.id];
         @let nodeTypeInfo = nodeTypesMap[node.persistentData.type];
         <mx-flow-card
           fNode
-          fDragHandle
+          [fNodeId]="node.id"
           [fNodePosition]="layout"
+          [fConnectOnNode]="false"
           [style.width.px]="nodeTypeInfo.dimensions.width"
           [style.height.px]="nodeTypeInfo.dimensions.height"
           [nodeData]="node"
@@ -68,12 +71,17 @@
           ></ng-container>
         </mx-flow-card>
       }
+
+      <!-- Connections -->
+      <f-connection-for-create [fType]="EFConnectionType.SEGMENT"></f-connection-for-create>
+      <f-snap-connection [fSnapThreshold]="200" [fType]="EFConnectionType.SEGMENT"></f-snap-connection>
       @for (connection of store.connections(); track connection.id) {
         <f-connection
+          [fConnectionId]="connection.id"
           [fOutputId]="connection.output.outputId"
           [fInputId]="connection.input.inputId"
           [fBehavior]="EFConnectionBehavior.FIXED"
-          [fType]="EFConnectionType.SEGMENT"
+          [fType]="EFConnectionType.ADAPTIVE_CURVE"
           [fReassignDisabled]="true"
           [fOffset]="24"
           [fRadius]="8"

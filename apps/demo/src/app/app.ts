@@ -4,11 +4,8 @@ import {
 import { RouterModule } from '@angular/router';
 import { TuiRoot } from '@taiga-ui/core';
 import {
-  AudioNodePersistent,
-  AudioNodeType,
   Chart,
 } from '@ng-noisy-playground/audio-context-chart';
-import { nanoid } from 'nanoid';
 
 @Component({
   imports: [RouterModule, TuiRoot, Chart],

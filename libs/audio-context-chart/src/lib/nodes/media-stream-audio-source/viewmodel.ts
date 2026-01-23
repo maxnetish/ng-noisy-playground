@@ -19,4 +19,13 @@ export class MediaStreamAudioSourceNodeChartModel extends AudioNodeChartModel {
       })
     }
   }
+
+  override clone(options?: Partial<MediaStreamAudioSourceNodeChartModel>): MediaStreamAudioSourceNodeChartModel {
+    const cloned = new MediaStreamAudioSourceNodeChartModel(
+      options?.id || this.id,
+      options?.persistentData || this.persistentData,
+      options?.audioNode || this.audioNode,
+    );
+    return cloned;
+  }
 }

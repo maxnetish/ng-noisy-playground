@@ -2,24 +2,37 @@
   <ng-content></ng-content>
 </div>
 <div class="top-edge">
-  <div class="flowcard-input-nests">
-    @for (inputNestId of inputNests(); track inputNestId) {
-      <div
-        class="input-nest"
-        fNodeInput
-        [fInputId]="inputNestId"
-        fInputConnectableSide="top"
-      ></div>
-    }
+  <div class="nests">
+    <div class="flowcard-input-nests">
+      @for (inputNestId of inputNests(); track inputNestId) {
+        <div
+          class="input-nest"
+          fNodeInput
+          [fInputId]="inputNestId"
+          fInputConnectableSide="top"
+          [fInputMultiple]="true"
+        ></div>
+      }
+    </div>
+    <div class="flowcard-output-nests">
+      @for (outputNestId of outputNests(); track outputNestId) {
+        <div
+          class="output-nest"
+          fNodeOutput
+          [fOutputId]="outputNestId"
+          fOutputConnectableSide="top"
+          [fOutputMultiple]="false"
+          [isSelfConnectable]="false"
+        ></div>
+      }
+    </div>
   </div>
-  <div class="flowcard-output-nests">
-    @for (outputNestId of outputNests(); track outputNestId) {
-      <div
-        class="output-nest"
-        fNodeOutput
-        [fOutputId]="outputNestId"
-        fOutputConnectableSide="top"
-      ></div>
-    }
+  <div class="right-corner">
+    <div class="drag-grip" fDragHandle>
+      <tui-icon
+        icon="@tui.grip"
+        class="grip-icon"
+      ></tui-icon>
+    </div>
   </div>
 </div>

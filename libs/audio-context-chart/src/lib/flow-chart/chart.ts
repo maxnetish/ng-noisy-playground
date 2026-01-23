@@ -6,16 +6,16 @@ import {
 import {
   EFConnectionBehavior,
   EFConnectionType,
-  EFMarkerType,
+  EFMarkerType, FCreateConnectionEvent,
   FFlowModule,
 } from '@foblex/flow';
 import { nodeTypesMap } from './node-types-map';
 import { NgComponentOutlet } from '@angular/common';
-import { CONTEXT_DESTINATION, FlowChartStore } from './store';
+import { FlowChartStore } from './store';
 import { AudioNodeType } from '../nodes/common/type';
-import { nanoid } from 'nanoid';
 import { FlowCard } from '../flow-card/flow-card';
 import { TuiButton, TuiGroup, TuiHint } from '@taiga-ui/core';
+import { appNanoId } from '../utils/id';
 
 @Component({
   selector: 'mx-chart',
@@ -38,16 +38,29 @@ export class Chart {
   protected addSourceNode() {
     this.store.addMediaStreamAudioSourceNode({
       type: AudioNodeType.MediaStreamAudioSourceNode,
-      id: nanoid(),
+      id: appNanoId(),
       // deviceId: undefined,
       constraints: {},
       destination: [
-        {
-          id: CONTEXT_DESTINATION,
-          outputIndex: 0,
-          inputIndex: 0,
-        },
+        // {
+        //   id: CONTEXT_DESTINATION,
+        //   outputIndex: 0,
+        //   inputIndex: 0,
+        // },
       ],
     });
+  }
+
+  protected addConnection($event: FCreateConnectionEvent) {
+    if ($event.fInputId) {
+      try {
+        this.store.createConnection({
+          inputId: $event.fInputId,
+          outputId: $event.fOutputId,
+        });
+      } catch (e) {
+        console.warn('Cannot create connection.', e);
+      }
+    }
   }
 }

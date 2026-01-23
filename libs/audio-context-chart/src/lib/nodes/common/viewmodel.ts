@@ -16,4 +16,6 @@ export abstract class AudioNodeChartModel {
   }
 
   abstract dispose(): void;
+
+  abstract clone(options?: Partial<AudioNodeChartModel>): AudioNodeChartModel;
 }

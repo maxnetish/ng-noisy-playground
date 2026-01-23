@@ -19,14 +19,17 @@ import { computed, effect, inject } from '@angular/core';
 import { MediaStreamAudioSourceNodePersistent } from '../nodes/media-stream-audio-source/persistent';
 import { NodeConnection } from '../nodes/common/connection';
 import { calculateFlowChartLayout } from './calculate-layout';
-import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { pipe } from 'rxjs';
 import { MediaDevicesService } from '@maxnetish/media-devices';
 import {
   IMinimalBaseAudioContextEventMap,
 } from 'standardized-audio-context/src/interfaces/minimal-base-audio-context-event-map';
 import { MediaStreamAudioSourceNodeChartModel } from '../nodes/media-stream-audio-source/viewmodel';
 import { AudioDestinationNodeChartModel } from '../nodes/audio-destination/viewmodel';
+import {
+  deserializeFromConnectionNestId,
+  serializeToConnectionId,
+  serializeToConnectionNestId,
+} from '../utils/connection-id';
 
 export const CONTEXT_DESTINATION = 'CONTEXT_DESTINATION';
 
@@ -283,7 +286,62 @@ export const FlowChartStore = signalStore(
 
         // dispose
         nodeToRemove.dispose();
-      }
+      },
+      /**
+       * Establish new connect
+       * @param outputId source connection id
+       * @param inputId sink connection id
+       */
+      createConnection({outputId, inputId}: {outputId: string; inputId: string;}) {
+        // extract source node
+        const {nodeId: sourceNodeId, connectionIndex: sourceOutputIndex} = deserializeFromConnectionNestId({connectionId: outputId});
+        const sourceNodeModel = store.chartNodes().find((entry) => {
+          return entry.id === sourceNodeId;
+        });
+        const sourceAudioNode = sourceNodeModel?.audioNode;
+
+        if (!sourceAudioNode) {
+          throw new Error(`Missing audio node ${sourceNodeId}`);
+        }
+
+        // extract sink node
+        const {nodeId: sinkNodeId, connectionIndex: sinkInputIndex} = deserializeFromConnectionNestId({connectionId: inputId});
+        const sinkNodeModel = store.chartNodes().find((entry) => {
+          return entry.id === sinkNodeId;
+        });
+        const sinkAudioNode = sinkNodeModel?.audioNode;
+
+        if (!sinkAudioNode) {
+          throw new Error(`Missing audio node ${sinkNodeId}`);
+        }
+
+        // connect source and sink
+        sourceAudioNode.connect(sinkAudioNode, sourceOutputIndex, sinkInputIndex);
+
+        // update store
+        patchState(store, (state) => {
+          // We should update source node data
+          const updatedSourceNode = sourceNodeModel.clone({
+            persistentData: {
+              ...sourceNodeModel.persistentData,
+              destination: [
+                ...sourceNodeModel.persistentData.destination,
+                {
+                  id: sinkNodeId,
+                  outputIndex: sourceOutputIndex,
+                  inputIndex: sinkInputIndex,
+                },
+              ],
+            },
+          });
+
+          return {
+            chartNodes: state.chartNodes
+              .filter((entry) => entry.id !== sourceNodeId)
+              .concat(updatedSourceNode),
+          };
+        })
+      },
     };
   }),
   withComputed((store) => {
@@ -297,14 +355,25 @@ export const FlowChartStore = signalStore(
               output: {
                 outputNodeId: entry.id,
                 outputIndex: oneDestination.outputIndex,
-                outputId: `${entry.id}-${oneDestination.outputIndex}`,
+                outputId: serializeToConnectionNestId({
+                  nodeId: entry.id,
+                  connectionIndex: oneDestination.outputIndex,
+                }),
               },
               input: {
                 inputNodeId: oneDestination.id,
                 inputIndex: oneDestination.inputIndex,
-                inputId: `${oneDestination.id}-${oneDestination.inputIndex}`,
+                inputId: serializeToConnectionNestId({
+                  nodeId: oneDestination.id,
+                  connectionIndex: oneDestination.inputIndex,
+                }),
               },
-              id: `${entry.id}-${oneDestination.inputIndex}-${oneDestination.id}-${oneDestination.inputIndex}`,
+              id: serializeToConnectionId({
+                sourceNodeId: entry.id,
+                sourceOutputIndex: oneDestination.outputIndex,
+                sinkNodeId: oneDestination.id,
+                sinkInputIndex: oneDestination.inputIndex
+              }),
             });
           });
         });

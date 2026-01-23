@@ -1,7 +1,7 @@
 import { AudioNodePersistent } from '../nodes/common/persistent';
-import dagre, { graphlib, layout, GraphLabel } from '@dagrejs/dagre';
-import { nanoid } from 'nanoid';
+import { graphlib, layout } from '@dagrejs/dagre';
 import { nodeTypesMap } from './node-types-map';
+import { appNanoId } from '../utils/id';
 
 export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}) {
   // Height of absolute elements that places out of node box
@@ -65,7 +65,7 @@ export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}
   // Туда же покладем ребра
   (nodes || []).forEach((entry) => {
     (entry.destination || []).forEach((oneDestination) => {
-      graph.setEdge(entry.id, oneDestination.id, {}, nanoid(4));
+      graph.setEdge(entry.id, oneDestination.id, {}, appNanoId(4));
     })
   });
 

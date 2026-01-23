@@ -15,10 +15,20 @@
 
 .top-edge {
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
   position: absolute;
   top: -8px;
   width: 100%;
+}
+
+.nests {
+  display: flex;
+  justify-content: space-around;
+  flex-grow: 1;
+}
+
+.right-corner {
+  flex-shrink: 0;
 }
 
 .flowcard-input-nests,
@@ -43,4 +53,32 @@
 
 .output-nest {
   border-color: var(--tui-chart-categorical-02);
+  cursor: move;
+}
+
+.drag-grip {
+  border-color: var(--tui-border-normal);
+  border-style: solid;
+  border-width: 2px;
+  border-radius: 25%;
+  width: 24px;
+  height: 24px;
+  background-color: var(--tui-background-base-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(12px, -2px);
+  cursor: grab;transition-duration: var(--tui-duration, .3s);
+  transition-timing-function: ease-in-out;
+  transition-property: border-color, color;
+  color: var(--tui-border-normal);
+
+  &:hover {
+    border-color: var(--tui-border-focus);
+    color: var(--tui-border-focus);
+  }
+}
+
+.grip-icon {
+  font-size: 16px;
 }

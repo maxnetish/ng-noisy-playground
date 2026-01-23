@@ -7,12 +7,13 @@ import {
 import { AudioNodeChartModel } from '../nodes/common/viewmodel';
 import { FFlowModule } from '@foblex/flow';
 import { nodeTypesMap } from '../flow-chart/node-types-map';
-import { TuiAppearance } from '@taiga-ui/core';
+import { TuiAppearance, TuiIcon } from '@taiga-ui/core';
 import { TuiCardMedium } from '@taiga-ui/layout';
+import { serializeToConnectionNestId } from '../utils/connection-id';
 
 @Component({
   selector: 'mx-flow-card',
-  imports: [FFlowModule, TuiAppearance, TuiCardMedium],
+  imports: [FFlowModule, TuiAppearance, TuiCardMedium, TuiIcon],
   templateUrl: './flow-card.html',
   styleUrl: './flow-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,7 +34,10 @@ export class FlowCard {
     const nodeId = this.nodeData()?.id || 'UNKNOWN';
     const result: string[] = [];
     for (let inputIndex = 0; inputIndex < numberOfInputs; inputIndex++) {
-      result.push(`${nodeId}-${inputIndex}`);
+      result.push(serializeToConnectionNestId({
+        nodeId,
+        connectionIndex: inputIndex,
+      }));
     }
     return result;
   });
@@ -46,7 +50,10 @@ export class FlowCard {
     const nodeId = this.nodeData()?.id || 'UNKNOWN';
     const result: string[] = [];
     for (let outputIdex = 0; outputIdex < numberOfOutputs; outputIdex++) {
-      result.push(`${nodeId}-${outputIdex}`);
+      result.push(serializeToConnectionNestId({
+        nodeId,
+        connectionIndex: outputIdex,
+      }));
     }
     return result;
   });
