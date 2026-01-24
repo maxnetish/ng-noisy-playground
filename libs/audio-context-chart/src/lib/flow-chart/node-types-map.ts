@@ -38,7 +38,7 @@ export const nodeTypesMap: Record<
     component: MediaStreamAudioSourceNodeChartComponent,
     dimensions: {
       width: 300,
-      height: 200,
+      height: 100,
     },
     numberOfInputs: 0,
     numberOfOutputs: 1,

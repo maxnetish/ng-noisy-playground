@@ -1,48 +1,5 @@
 <div class="context-pane">
-  <div tuiGroup class="play-pause-buttons" [collapsed]="true" size="s">
-    <button
-      type="button"
-      tuiButton
-      tuiIconButton
-      size="s"
-      appearance="primary"
-      iconStart="@tui.play"
-      tuiHint
-      tuiHintAppearance="dark"
-      [disabled]="$any(['running', 'closed']).includes(store.audioContextState())"
-      (click)="store.audioContext()?.resume()"
-    >
-      <tui-hint *tuiHint>
-        Play
-      </tui-hint>
-    </button>
-    <button
-      type="button"
-      tuiButton
-      tuiIconButton
-      size="s"
-      appearance="primary"
-      iconStart="@tui.pause"
-      tuiHint
-      tuiHintAppearance="dark"
-      [disabled]="$any(['suspended', 'closed']).includes(store.audioContextState())"
-      (click)="store.audioContext()?.suspend()"
-    >
-      <tui-hint *tuiHint>
-        Pause
-      </tui-hint>
-    </button>
-  </div>
-  <button
-    type="button"
-    tuiButton
-    size="s"
-    appearance="secondary-grayscale"
-    iconStart="@tui.audio-waveform"
-    (click)="addSourceNode()"
-  >
-    Add sound input
-  </button>
+  <mx-flow-chart-control-panel></mx-flow-chart-control-panel>
 </div>
 
 <div class="chart-pain">
@@ -64,6 +21,7 @@
           [style.width.px]="nodeTypeInfo.dimensions.width"
           [style.height.px]="nodeTypeInfo.dimensions.height"
           [nodeData]="node"
+          [graphRankdir]="store.graphRankDirection()"
         >
           <ng-container
             [ngComponentOutlet]="nodeTypeInfo.component"
@@ -73,11 +31,12 @@
       }
 
       <!-- Connections -->
-      <f-connection-for-create [fType]="EFConnectionType.SEGMENT"></f-connection-for-create>
-      <f-snap-connection [fSnapThreshold]="200" [fType]="EFConnectionType.SEGMENT"></f-snap-connection>
+      <f-connection-for-create [fType]="EFConnectionType.ADAPTIVE_CURVE"></f-connection-for-create>
+      <f-snap-connection [fSnapThreshold]="200" [fType]="EFConnectionType.ADAPTIVE_CURVE"></f-snap-connection>
       @for (connection of store.connections(); track connection.id) {
         <f-connection
           [fConnectionId]="connection.id"
+          [fOutputId]="connection.output.outputId"
           [fOutputId]="connection.output.outputId"
           [fInputId]="connection.input.inputId"
           [fBehavior]="EFConnectionBehavior.FIXED"

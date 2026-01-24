@@ -1,0 +1,74 @@
+<div tuiGroup class="play-pause-buttons" [collapsed]="true" size="s">
+  <button
+    type="button"
+    tuiButton
+    tuiIconButton
+    size="s"
+    appearance="primary"
+    iconStart="@tui.play"
+    tuiHint
+    tuiHintAppearance="dark"
+    [disabled]="$any(['running', 'closed']).includes(store.audioContextState())"
+    (click)="store.audioContext()?.resume()"
+  >
+    <tui-hint *tuiHint>
+      Play
+    </tui-hint>
+  </button>
+  <button
+    type="button"
+    tuiButton
+    tuiIconButton
+    size="s"
+    appearance="primary"
+    iconStart="@tui.pause"
+    tuiHint
+    tuiHintAppearance="dark"
+    [disabled]="$any(['suspended', 'closed']).includes(store.audioContextState())"
+    (click)="store.audioContext()?.suspend()"
+  >
+    <tui-hint *tuiHint>
+      Pause
+    </tui-hint>
+  </button>
+</div>
+
+<button
+  type="button"
+  tuiButton
+  size="s"
+  appearance="secondary-grayscale"
+  iconStart="@tui.audio-waveform"
+  (click)="addSourceNode()"
+>
+  Add sound input
+</button>
+
+<tui-textfield
+  tuiChevron
+  tuiTextfieldSize="m"
+  [tuiTextfieldCleaner]="false"
+  [stringify]="directionToLabel"
+>
+  <label>Graph direction</label>
+  <input
+    tuiSelect
+    [formControl]="graphDirectionControl"
+  />
+  <tui-data-list *tuiTextfieldDropdown>
+    <tui-opt-group>
+      @for (entry of graphDirectionOptions; track entry.code) {
+        <button
+          new
+          tuiOption
+          type="button"
+          [value]="entry.code"
+        >
+          {{ entry.label }}
+        </button>
+      }
+    </tui-opt-group>
+  </tui-data-list>
+
+
+</tui-textfield>

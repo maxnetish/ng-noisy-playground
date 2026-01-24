@@ -2,8 +2,9 @@ import { AudioNodePersistent } from '../nodes/common/persistent';
 import { graphlib, layout } from '@dagrejs/dagre';
 import { nodeTypesMap } from './node-types-map';
 import { appNanoId } from '../utils/id';
+import { GraphRankDirection } from '../utils/graph';
 
-export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}) {
+export function calculateFlowChartLayout({nodes, rankdir = 'LR'}: {nodes: AudioNodePersistent[]; rankdir?: GraphRankDirection}) {
   // Height of absolute elements that places out of node box
   const heightOfNodeExtentionElements = 8;
   const graph = new graphlib.Graph({
@@ -25,11 +26,11 @@ export function calculateFlowChartLayout({nodes}: {nodes: AudioNodePersistent[]}
     // Direction for rank nodes. Can be
     // TB, BT, LR, or RL,
     // where T = top, B = bottom, L = left, and R = right.
-    rankdir: 'LR',
+    rankdir: rankdir,
     // Alignment for rank nodes. Can be
     // UL, UR, DL, or DR,
     // where U = up, D = down, L = left, and R = right.
-    // align: 'DR',
+    // align: 'DL',
     // Type of algorithm to assigns a rank to each node
     // in the input graph. Possible values:
     // network-simplex, tight-tree or longest-path

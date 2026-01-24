@@ -30,6 +30,7 @@ import {
   serializeToConnectionId,
   serializeToConnectionNestId,
 } from '../utils/connection-id';
+import { GraphRankDirection } from '../utils/graph';
 
 export const CONTEXT_DESTINATION = 'CONTEXT_DESTINATION';
 
@@ -38,6 +39,7 @@ interface FlowChartState {
   audioContext: IAudioContext | null;
   audioSupported: boolean;
   audioContextState: TAudioContextState | null;
+  graphRankDirection: GraphRankDirection;
 }
 
 const initialState: FlowChartState = {
@@ -45,6 +47,7 @@ const initialState: FlowChartState = {
   audioContext: null,
   audioSupported: false,
   audioContextState: null,
+  graphRankDirection: 'LR',
 };
 
 export const FlowChartStore = signalStore(
@@ -239,9 +242,9 @@ export const FlowChartStore = signalStore(
             newChartNodes.push(
               new MediaStreamAudioSourceNodeChartModel(
                 currentNode.id,
-                {...currentModel},
+                { ...currentModel },
                 newAudioNode,
-              )
+              ),
             );
             return {
               chartNodes: newChartNodes,
@@ -255,10 +258,10 @@ export const FlowChartStore = signalStore(
       /**
        * Removes node from chart by node id.
        */
-      removeNode({id}: {id: string}) {
+      removeNode({ id }: { id: string }) {
         const nodeToRemove = (store.chartNodes() || []).find((entry) => entry.id === id);
 
-        if(!nodeToRemove) {
+        if (!nodeToRemove) {
           throw new Error(`Node ${id} not found.`);
         }
 
@@ -266,7 +269,7 @@ export const FlowChartStore = signalStore(
         nodeToRemove.persistentData.destination.forEach((dest) => {
           const nodeToDisconnect = (store.chartNodes() || []).find((entry) => entry.id === dest.id);
 
-          if(!nodeToDisconnect) {
+          if (!nodeToDisconnect) {
             throw new Error(`Node ${dest.id} not found.`);
           }
 
@@ -282,7 +285,7 @@ export const FlowChartStore = signalStore(
           return {
             chartNodes: updatedNodes,
           };
-        })
+        });
 
         // dispose
         nodeToRemove.dispose();
@@ -292,9 +295,12 @@ export const FlowChartStore = signalStore(
        * @param outputId source connection id
        * @param inputId sink connection id
        */
-      createConnection({outputId, inputId}: {outputId: string; inputId: string;}) {
+      createConnection({ outputId, inputId }: { outputId: string; inputId: string; }) {
         // extract source node
-        const {nodeId: sourceNodeId, connectionIndex: sourceOutputIndex} = deserializeFromConnectionNestId({connectionId: outputId});
+        const {
+          nodeId: sourceNodeId,
+          connectionIndex: sourceOutputIndex,
+        } = deserializeFromConnectionNestId({ connectionId: outputId });
         const sourceNodeModel = store.chartNodes().find((entry) => {
           return entry.id === sourceNodeId;
         });
@@ -305,7 +311,10 @@ export const FlowChartStore = signalStore(
         }
 
         // extract sink node
-        const {nodeId: sinkNodeId, connectionIndex: sinkInputIndex} = deserializeFromConnectionNestId({connectionId: inputId});
+        const {
+          nodeId: sinkNodeId,
+          connectionIndex: sinkInputIndex,
+        } = deserializeFromConnectionNestId({ connectionId: inputId });
         const sinkNodeModel = store.chartNodes().find((entry) => {
           return entry.id === sinkNodeId;
         });
@@ -340,7 +349,14 @@ export const FlowChartStore = signalStore(
               .filter((entry) => entry.id !== sourceNodeId)
               .concat(updatedSourceNode),
           };
-        })
+        });
+      },
+      changeGraphRankDirection({ value }: { value: GraphRankDirection }) {
+        if (value !== store.graphRankDirection()) {
+          patchState(store, {
+            graphRankDirection: value,
+          });
+        }
       },
     };
   }),
@@ -372,7 +388,7 @@ export const FlowChartStore = signalStore(
                 sourceNodeId: entry.id,
                 sourceOutputIndex: oneDestination.outputIndex,
                 sinkNodeId: oneDestination.id,
-                sinkInputIndex: oneDestination.inputIndex
+                sinkInputIndex: oneDestination.inputIndex,
               }),
             });
           });
@@ -383,6 +399,7 @@ export const FlowChartStore = signalStore(
       layoutByNode: computed(() => {
         const layout = calculateFlowChartLayout({
           nodes: store.chartNodes().map((entry) => entry.persistentData),
+          rankdir: store.graphRankDirection(),
         });
         return layout.nodes.reduce((acc, entry) => {
           return {

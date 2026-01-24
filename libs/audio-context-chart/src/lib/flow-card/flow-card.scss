@@ -13,28 +13,97 @@
   padding: var(--tui-padding-m);
 }
 
-.top-edge {
-  display: flex;
-  justify-content: space-between;
+.input-nests {
   position: absolute;
-  top: -8px;
-  width: 100%;
-}
-
-.nests {
   display: flex;
   justify-content: space-around;
-  flex-grow: 1;
-}
-
-.right-corner {
-  flex-shrink: 0;
-}
-
-.flowcard-input-nests,
-.flowcard-output-nests {
-  display: flex;
   gap: 16px;
+
+  &.LR {
+    top: 0;
+    flex-direction: column;
+    height: 100%;
+
+    .input-nest {
+      transform: translateX(-50%);
+    }
+  }
+
+  &.TB {
+    top: 0;
+    width: 100%;
+
+    .input-nest {
+      transform: translateY(-50%);
+    }
+  }
+
+  &.RL {
+    top: 0;
+    right: 0;
+    flex-direction: column;
+    height: 100%;
+
+    .input-nest {
+      transform: translateX(50%);
+    }
+  }
+
+  &.BT {
+    bottom: 0;
+    width: 100%;
+
+    .input-nest {
+      transform: translateY(50%);
+    }
+  }
+}
+
+.output-nests {
+  position: absolute;
+  display: flex;
+  justify-content: space-around;
+  gap: 16px;
+
+  &.LR {
+    top: 0;
+    right: 0;
+    left: 100%;
+    flex-direction: column;
+    height: 100%;
+
+    .output-nest {
+      transform: translateX(-50%);
+    }
+  }
+
+  &.TB {
+    bottom: 0;
+    width: 100%;
+
+    .output-nest {
+      transform: translateY(50%);
+    }
+  }
+
+  &.RL {
+    top: 0;
+    flex-direction: column;
+    height: 100%;
+
+    .output-nest {
+      transform: translateX(-50%);
+    }
+  }
+
+  &.BT {
+    top: 0;
+    width: 100%;
+
+    .output-nest {
+      transform: translateY(-50%);
+    }
+  }
 }
 
 .input-nest,
@@ -57,6 +126,9 @@
 }
 
 .drag-grip {
+  position: absolute;
+  right: 0;
+  top: 0;
   border-color: var(--tui-border-normal);
   border-style: solid;
   border-width: 2px;
@@ -67,11 +139,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: translate(12px, -2px);
   cursor: grab;transition-duration: var(--tui-duration, .3s);
   transition-timing-function: ease-in-out;
   transition-property: border-color, color;
   color: var(--tui-border-normal);
+
+  &.LR, &.TB, &.RL, &.BT {
+    transform: translate(50%, -50%);
+  }
 
   &:hover {
     border-color: var(--tui-border-focus);
