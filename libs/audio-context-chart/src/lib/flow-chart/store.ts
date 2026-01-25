@@ -351,12 +351,71 @@ export const FlowChartStore = signalStore(
           };
         });
       },
+      /**
+       * Change graph direction
+       * @see GraphLabel.rankdir
+       */
       changeGraphRankDirection({ value }: { value: GraphRankDirection }) {
         if (value !== store.graphRankDirection()) {
           patchState(store, {
             graphRankDirection: value,
           });
         }
+      },
+      /**
+       * Remove connection between nests with passed id
+       * @param outputId
+       * @param inputId
+       */
+      removeConnection({ outputId, inputId }: { outputId: string; inputId: string; }) {
+        // extract source node
+        const {
+          nodeId: sourceNodeId,
+          connectionIndex: sourceOutputIndex,
+        } = deserializeFromConnectionNestId({ connectionId: outputId });
+        const sourceNodeModel = store.chartNodes().find((entry) => {
+          return entry.id === sourceNodeId;
+        });
+        const sourceAudioNode = sourceNodeModel?.audioNode;
+
+        if (!sourceAudioNode) {
+          throw new Error(`Missing audio node ${sourceNodeId}`);
+        }
+
+        // extract sink node
+        const {nodeId: sinkNodeId, connectionIndex: sinkInputIndex} = deserializeFromConnectionNestId({connectionId: inputId});
+        const sinkNodeModel = store.chartNodes().find((entry) => {
+          return entry.id === sinkNodeId;
+        })
+        const sinkAudioNode = sinkNodeModel?.audioNode;
+
+        if (!sinkAudioNode) {
+          throw new Error(`Missing audio node ${sinkNodeId}`);
+        }
+
+        // update audio context
+        sourceAudioNode.disconnect(sourceOutputIndex);
+
+        // update store
+        patchState(store, (state) => {
+          // We should update source node data
+          const updatedSourceNode = sourceNodeModel.clone({
+            persistentData: {
+              ...sourceNodeModel.persistentData,
+              destination: [
+                ...sourceNodeModel.persistentData.destination.filter((entry) => {
+                  return entry.outputIndex !== sourceOutputIndex;
+                }),
+              ],
+            },
+          });
+
+          return {
+            chartNodes: state.chartNodes
+              .filter((entry) => entry.id !== sourceNodeId)
+              .concat(updatedSourceNode),
+          };
+        });
       },
     };
   }),

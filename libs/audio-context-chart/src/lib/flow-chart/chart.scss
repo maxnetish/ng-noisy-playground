@@ -12,7 +12,7 @@ $selectedConnectionColor: ActiveText;
   box-shadow: var(--tui-shadow-small);
 }
 
-.chart-pain {
+.chart-pane {
   flex-grow: 1;
 }
 
@@ -28,6 +28,7 @@ $selectedConnectionColor: ActiveText;
   .f-connection {
     .f-connection-drag-handle {
       fill: transparent;
+      cursor: grab;
     }
 
     .f-connection-selection {
@@ -36,7 +37,7 @@ $selectedConnectionColor: ActiveText;
 
     .f-connection-path {
       fill: none;
-      stroke: var(--tui-border-normal);
+      //stroke: var(--tui-border-normal);
       stroke-width: 2;
     }
 
@@ -46,9 +47,19 @@ $selectedConnectionColor: ActiveText;
       color: var(--tui-border-normal);
     }
 
+    &.f-connection-for-create {
+      .f-connection-path {
+        fill: none;
+        stroke: var(--tui-border-normal);
+        stroke-width: 1;
+      }
+    }
+
     &.f-snap-connection {
       .f-connection-path {
-        stroke: var(--tui-border-hover);
+        fill: none;
+        stroke: var(--tui-border-normal);
+        stroke-width: 3;
       }
     }
 
@@ -59,11 +70,13 @@ $selectedConnectionColor: ActiveText;
     }
   }
 
+
+
   .connection-marker {
     circle,
     rect,
     path {
-      fill: var(--tui-border-normal);
+      fill: var(--tui-chart-categorical-01);
     }
   }
 

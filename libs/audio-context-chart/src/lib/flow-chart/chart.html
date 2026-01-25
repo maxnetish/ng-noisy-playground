@@ -2,8 +2,12 @@
   <mx-flow-chart-control-panel></mx-flow-chart-control-panel>
 </div>
 
-<div class="chart-pain">
-  <f-flow fDraggable (fCreateConnection)="addConnection($event)">
+<div class="chart-pane">
+  <f-flow
+    fDraggable
+    (fCreateConnection)="handleCreateConnection($event)"
+    (fReassignConnection)="handleReassignConnection($event)"
+  >
     <f-line-alignment [fAlignThreshold]="10"></f-line-alignment>
     <f-selection-area></f-selection-area>
 
@@ -37,24 +41,25 @@
         <f-connection
           [fConnectionId]="connection.id"
           [fOutputId]="connection.output.outputId"
-          [fOutputId]="connection.output.outputId"
           [fInputId]="connection.input.inputId"
           [fBehavior]="EFConnectionBehavior.FIXED"
           [fType]="EFConnectionType.ADAPTIVE_CURVE"
-          [fReassignDisabled]="true"
+          [fReassignDisabled]="false"
           [fOffset]="24"
           [fRadius]="8"
+          fStartColor="#a0c5df"
+          fEndColor="#ea97c4"
         >
-          <svg viewBox="0 0 6 7" fMarker [type]="EFMarkerType.END" class="connection-marker"
-               [height]="7" [width]="6"
-               [refX]="5.5" [refY]="3.5" markerUnits="strokeWidth" orient="auto">
-            <path d="M0.000391006 0L6 3.5L0.000391006 7L0.000391006 0Z" />
-          </svg>
-          <svg viewBox="0 0 6 7" fMarker [type]="EFMarkerType.SELECTED_END" class="connection-marker"
-               [height]="7" [width]="6"
-               [refX]="5.5" [refY]="3.5" markerUnits="strokeWidth" orient="auto">
-            <path d="M0.000391006 0L6 3.5L0.000391006 7L0.000391006 0Z" />
-          </svg>
+<!--          <svg viewBox="0 0 6 7" fMarker [type]="EFMarkerType.END" class="connection-marker"-->
+<!--               [height]="7" [width]="6"-->
+<!--               [refX]="5.5" [refY]="3.5" markerUnits="strokeWidth" orient="auto">-->
+<!--            <path d="M0.000391006 0L6 3.5L0.000391006 7L0.000391006 0Z" />-->
+<!--          </svg>-->
+<!--          <svg viewBox="0 0 6 7" fMarker [type]="EFMarkerType.SELECTED_END" class="connection-marker"-->
+<!--               [height]="7" [width]="6"-->
+<!--               [refX]="5.5" [refY]="3.5" markerUnits="strokeWidth" orient="auto">-->
+<!--            <path d="M0.000391006 0L6 3.5L0.000391006 7L0.000391006 0Z" />-->
+<!--          </svg>-->
         </f-connection>
       }
 

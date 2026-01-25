@@ -26,6 +26,10 @@
 
     .input-nest {
       transform: translateX(-50%);
+
+      &.f-connector-connectable {
+        transform: scale(1.5) translateX(-25%);
+      }
     }
   }
 
@@ -35,6 +39,10 @@
 
     .input-nest {
       transform: translateY(-50%);
+
+      &.f-connector-connectable {
+        transform: scale(1.5) translateY(-25%);
+      }
     }
   }
 
@@ -46,6 +54,10 @@
 
     .input-nest {
       transform: translateX(50%);
+
+      &.f-connector-connectable {
+        transform: scale(1.5) translateX(25%);
+      }
     }
   }
 
@@ -55,6 +67,10 @@
 
     .input-nest {
       transform: translateY(50%);
+
+      &.f-connector-connectable {
+        transform: scale(1.5) translateY(25%);
+      }
     }
   }
 }
@@ -118,6 +134,10 @@
 
 .input-nest {
   border-color: var(--tui-chart-categorical-01);
+
+  //transition-duration: var(--tui-duration, .3s);
+  //transition-timing-function: ease-in-out;
+  //transition-property: transform;
 }
 
 .output-nest {
@@ -139,7 +159,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: grab;transition-duration: var(--tui-duration, .3s);
+  cursor: grab;
+  transition-duration: var(--tui-duration, .3s);
   transition-timing-function: ease-in-out;
   transition-property: border-color, color;
   color: var(--tui-border-normal);
