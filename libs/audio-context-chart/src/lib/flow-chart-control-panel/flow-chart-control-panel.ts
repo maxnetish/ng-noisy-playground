@@ -1,12 +1,10 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, output } from '@angular/core';
 import {
   TuiButton, TuiDataList,
   TuiGroup, TuiHint,
   TuiTextfield,
 } from '@taiga-ui/core';
 import { FlowChartStore } from '../flow-chart/store';
-import { AudioNodeType } from '../nodes/common/type';
-import { appNanoId } from '../utils/id';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TuiChevron, TuiSelect } from '@taiga-ui/kit';
 import { GraphRankDirection, graphRankDirectionMap } from '../utils/graph';
@@ -31,6 +29,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FlowChartControlPanel {
+  readonly addSourceNode = output();
+
   protected readonly store = inject(FlowChartStore);
 
   protected readonly graphDirectionControl = new FormControl<GraphRankDirection>('LR');
@@ -68,13 +68,4 @@ export class FlowChartControlPanel {
   protected readonly directionToLabel: TuiStringHandler<string> = (direction: string) => {
     return graphRankDirectionMap[direction as GraphRankDirection]?.label || direction;
   };
-
-  protected addSourceNode() {
-    this.store.addMediaStreamAudioSourceNode({
-      type: AudioNodeType.MediaStreamAudioSourceNode,
-      id: appNanoId(),
-      constraints: {},
-      destination: [],
-    });
-  }
 }

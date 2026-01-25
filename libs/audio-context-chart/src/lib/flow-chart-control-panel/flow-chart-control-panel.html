@@ -39,9 +39,20 @@
   size="s"
   appearance="secondary-grayscale"
   iconStart="@tui.audio-waveform"
-  (click)="addSourceNode()"
+  (click)="addSourceNode.emit()"
 >
   Add sound input
+</button>
+
+<button
+  type="button"
+  tuiButton
+  size="s"
+  appearance="secondary-grayscale"
+  iconStart="@tui.layout-list"
+  (click)="store.autoLayout()"
+>
+  Auto layout graph
 </button>
 
 <tui-textfield

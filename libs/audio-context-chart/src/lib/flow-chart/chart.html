@@ -1,10 +1,14 @@
 <div class="context-pane">
-  <mx-flow-chart-control-panel></mx-flow-chart-control-panel>
+  <mx-flow-chart-control-panel
+    (addSourceNode)="handleAddSourceNode()"
+  ></mx-flow-chart-control-panel>
 </div>
 
 <div class="chart-pane">
   <f-flow
+    #flowComponentRef
     fDraggable
+    (fLoaded)="handleFlowLoaded($event)"
     (fCreateConnection)="handleCreateConnection($event)"
     (fReassignConnection)="handleReassignConnection($event)"
   >
@@ -15,7 +19,7 @@
 
       <!-- Nodes -->
       @for (node of store.chartNodes(); track node.id) {
-        @let layout = store.layoutByNode()[node.id];
+        @let layout = store.layoutByNode()[node.id] || {};
         @let nodeTypeInfo = nodeTypesMap[node.persistentData.type];
         <mx-flow-card
           fNode

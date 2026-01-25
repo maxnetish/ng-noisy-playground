@@ -40,6 +40,7 @@ interface FlowChartState {
   audioSupported: boolean;
   audioContextState: TAudioContextState | null;
   graphRankDirection: GraphRankDirection;
+  layoutByNode: Record<string, ReturnType<typeof calculateFlowChartLayout>['nodes'][number]>;
 }
 
 const initialState: FlowChartState = {
@@ -48,6 +49,7 @@ const initialState: FlowChartState = {
   audioSupported: false,
   audioContextState: null,
   graphRankDirection: 'LR',
+  layoutByNode: {},
 };
 
 export const FlowChartStore = signalStore(
@@ -123,8 +125,10 @@ export const FlowChartStore = signalStore(
   withMethods((store) => {
     const mediaDevicesService = inject(MediaDevicesService);
     return {
-      async addMediaStreamAudioSourceNode(
-        model: MediaStreamAudioSourceNodePersistent,
+      async addMediaStreamAudioSourceNode({ model, atChartPosition }: {
+          model: MediaStreamAudioSourceNodePersistent;
+          atChartPosition: ReturnType<typeof calculateFlowChartLayout>['nodes'][number];
+        },
       ) {
         const audioContext = store.audioContext();
         if (!audioContext) {
@@ -158,6 +162,10 @@ export const FlowChartStore = signalStore(
           patchState(store, (state) => {
             return {
               chartNodes: [...state.chartNodes, node],
+              layoutByNode: {
+                ...state.layoutByNode,
+                [node.id]: atChartPosition,
+              },
             };
           });
         } catch (error) {
@@ -360,6 +368,7 @@ export const FlowChartStore = signalStore(
           patchState(store, {
             graphRankDirection: value,
           });
+          this.autoLayout();
         }
       },
       /**
@@ -383,10 +392,13 @@ export const FlowChartStore = signalStore(
         }
 
         // extract sink node
-        const {nodeId: sinkNodeId, connectionIndex: sinkInputIndex} = deserializeFromConnectionNestId({connectionId: inputId});
+        const {
+          nodeId: sinkNodeId,
+          connectionIndex: sinkInputIndex,
+        } = deserializeFromConnectionNestId({ connectionId: inputId });
         const sinkNodeModel = store.chartNodes().find((entry) => {
           return entry.id === sinkNodeId;
-        })
+        });
         const sinkAudioNode = sinkNodeModel?.audioNode;
 
         if (!sinkAudioNode) {
@@ -414,6 +426,25 @@ export const FlowChartStore = signalStore(
             chartNodes: state.chartNodes
               .filter((entry) => entry.id !== sourceNodeId)
               .concat(updatedSourceNode),
+          };
+        });
+      },
+      autoLayout() {
+        patchState(store, (state) => {
+          const layout = calculateFlowChartLayout({
+            nodes: state.chartNodes.map((entry) => entry.persistentData),
+            rankdir: state.graphRankDirection,
+          });
+
+          const updatedLayout: Record<string, ReturnType<typeof calculateFlowChartLayout>['nodes'][number]> = layout.nodes.reduce((acc, entry) => {
+            return {
+              ...acc,
+              [entry.id]: { ...entry },
+            };
+          }, {});
+
+          return {
+            layoutByNode: updatedLayout,
           };
         });
       },
@@ -454,18 +485,6 @@ export const FlowChartStore = signalStore(
         });
 
         return result;
-      }),
-      layoutByNode: computed(() => {
-        const layout = calculateFlowChartLayout({
-          nodes: store.chartNodes().map((entry) => entry.persistentData),
-          rankdir: store.graphRankDirection(),
-        });
-        return layout.nodes.reduce((acc, entry) => {
-          return {
-            ...acc,
-            [entry.id]: { ...entry },
-          };
-        }, {} as Record<string, ReturnType<typeof calculateFlowChartLayout>['nodes'][number]>);
       }),
     };
   }),
