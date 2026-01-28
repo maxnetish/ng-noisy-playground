@@ -8,7 +8,10 @@ export abstract class AudioNodeChartModel {
 
   constructor(
     public id: string,
-    public persistentData: AudioNodeOptions,
+    /**
+     * Persistent audio node options.
+     */
+    public options: AudioNodeOptions,
     public audioNode?: IAudioNode<IAudioContext>,
     destination?: NodeDestinationInfo[],
   ) {
@@ -19,5 +22,6 @@ export abstract class AudioNodeChartModel {
 
   abstract dispose(): void;
 
-  abstract clone(options?: Partial<AudioNodeChartModel>): AudioNodeChartModel;
+  abstract clone(patch?: Partial<AudioNodeChartModel>): AudioNodeChartModel;
+
 }

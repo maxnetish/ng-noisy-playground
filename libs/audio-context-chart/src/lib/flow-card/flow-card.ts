@@ -44,7 +44,7 @@ export class FlowCard {
 
   protected readonly nodeTypeInfo = computed(() => {
     const nodeData = this.nodeData();
-    return nodeData ? nodeTypesMap[nodeData.persistentData.type] : null;
+    return nodeData ? nodeTypesMap[nodeData.options.type] : null;
   });
 
   protected readonly inputNests = computed(() => {

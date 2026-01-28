@@ -20,7 +20,7 @@
       <!-- Nodes -->
       @for (node of store.chartNodes(); track node.id) {
         @let layout = store.layoutByNode()[node.id] || {};
-        @let nodeTypeInfo = nodeTypesMap[node.persistentData.type];
+        @let nodeTypeInfo = nodeTypesMap[node.options.type];
         <mx-flow-card
           fNode
           [fNodeId]="node.id"

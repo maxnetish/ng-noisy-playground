@@ -9,14 +9,14 @@ import {
 import { AudioNodeChartModel } from '../nodes/common/viewmodel';
 import {
   AudioContext,
-  IAudioContext,
+  IAudioContext, IAudioNode,
   IMediaStreamAudioSourceNode,
   isSupported,
   MediaStreamAudioSourceNode, TAudioContextState,
 } from 'standardized-audio-context';
 import { AudioNodeType } from './../nodes/common/type';
 import { computed, effect, inject } from '@angular/core';
-import { MediaStreamAudioSourceNodePersistent } from '../nodes/media-stream-audio-source/persistent';
+import { MediaStreamAudioSourceNodeOptions } from '../nodes/media-stream-audio-source/persistent';
 import { NodeConnection } from '../nodes/common/connection';
 import { calculateFlowChartLayout, ChartPlacement } from './calculate-layout';
 import { MediaDevicesService } from '@maxnetish/media-devices';
@@ -125,11 +125,78 @@ export const FlowChartStore = signalStore(
   withMethods((store) => {
     const mediaDevicesService = inject(MediaDevicesService);
     return {
-      addOrUpdateNode({nodeModel, placement}: {nodeModel: AudioNodeChartModel; placement?: ChartPlacement}) {
+      /**
+       * Add new node and its positions
+       * @param nodeModel
+       * @param placement
+       */
+      addNode({ nodeModel, placement }: { nodeModel: AudioNodeChartModel; placement: ChartPlacement }) {
+        patchState(store, (state) => {
+          return {
+            chartNodes: [...state.chartNodes, nodeModel],
+            layoutByNode: {
+              ...state.layoutByNode,
+              [nodeModel.id]: placement,
+            },
+          };
+        });
+      },
+      /**
+       * Update node options (that is persistent node data).
+       * Also replace audio node if passed. With replace corresponding connections.
+       * @param options
+       * @param audioNode
+       */
+      updateNodeOptions({ options, audioNode }: { options: AudioNodeOptions, audioNode?: IAudioNode<IAudioContext> }) {
+        const audioContext = store.audioContext();
+        if (!audioContext) {
+          throw new Error(`Missing AudioContext`);
+        }
+        const currentNode = store
+          .chartNodes()
+          .find((entry) => entry.id === options.id);
+        if (!currentNode) {
+          throw new Error(`Missing node ${options.id}`);
+        }
 
+        // Drop connections from context if we will replace audio node.
+        // And establish connections from replacing node
+        if (audioNode && currentNode.audioNode) {
+          const currentAudioNode = currentNode.audioNode as MediaStreamAudioSourceNode<IAudioContext>;
+          (currentNode.destination || []).forEach((entry) => {
+            currentAudioNode.disconnect(entry.outputIndex);
+          });
+
+          currentNode.destination.forEach((entryDestination) => {
+            const connectionTarget = store
+              .chartNodes()
+              .find((entryNode) => entryNode.id === entryDestination.id);
+            if (connectionTarget?.audioNode) {
+              audioNode.connect(
+                connectionTarget.audioNode,
+                entryDestination.outputIndex,
+                entryDestination.inputIndex,
+              );
+            }
+          });
+        }
+
+        patchState(store, (state) => {
+          return {
+            chartNodes: [
+              ...state.chartNodes.filter((entry) => {
+                return entry.id !== options.id;
+              }),
+              currentNode.clone({
+                options: options,
+                audioNode: audioNode || currentNode.audioNode,
+              }),
+            ],
+          };
+        });
       },
       async addMediaStreamAudioSourceNode({ model, atChartPosition }: {
-          model: MediaStreamAudioSourceNodePersistent;
+          model: MediaStreamAudioSourceNodeOptions;
           atChartPosition: ChartPlacement;
         },
       ) {
@@ -155,15 +222,11 @@ export const FlowChartStore = signalStore(
             audioNode,
           );
 
-          patchState(store, (state) => {
-            return {
-              chartNodes: [...state.chartNodes, node],
-              layoutByNode: {
-                ...state.layoutByNode,
-                [node.id]: atChartPosition,
-              },
-            };
+          this.addNode({
+            nodeModel: node,
+            placement: atChartPosition,
           });
+
         } catch (error) {
           console.warn('Cannot create MediaStreamAudioSourceNode', error);
         }
@@ -171,86 +234,49 @@ export const FlowChartStore = signalStore(
       // Установка constraints не всегда работает. Бразуер может открыть track один хрен
       // по своему. Особенно в хроме не все применяется.
       async updateMediaStreamAudioSourceNode(
-        model: MediaStreamAudioSourceNodePersistent,
+        options: MediaStreamAudioSourceNodeOptions,
       ) {
         const audioContext = store.audioContext();
         if (!audioContext) {
           throw new Error(`Missing AudioContext`);
         }
-        const currentNode = store
+        // extract existing node model in chart
+        const currentNodeModel = store
           .chartNodes()
-          .find((entry) => entry.id === model.id);
-        if (!currentNode) {
-          throw new Error(`Missing node ${model.id}`);
+          .find((entry) => entry.id === options.id);
+        if (!currentNodeModel) {
+          throw new Error(`Missing node ${options.id}`);
         }
-        const currentModel =
-          currentNode.persistentData as MediaStreamAudioSourceNodePersistent;
-
-        if (currentNode.audioNode) {
-          const currentAudioNode = currentNode.audioNode as MediaStreamAudioSourceNode<IAudioContext>;
-          (currentNode.destination || []).forEach((entry) => {
-            // DEBUG
-            console.log('Disconnect audioNode at idx: ', entry.outputIndex);
-            currentAudioNode.disconnect(entry.outputIndex);
-          });
-        }
-
-        let newAudioNode: IMediaStreamAudioSourceNode<IAudioContext>;
-
-        const constraints = {
-          ...model.constraints,
-        };
 
         try {
-          const stream = await mediaDevicesService.openUserMediaStream(constraints);
-          // DEBUG
-          console.log('Opened media stream: ', stream);
-          if (stream) {
-            // TODO
-            //  В Сафари некорректно работает upmix:
-            //  стрим из микрофонного входа создается с двумя channels,
-            //  но реально звук идет из одного левого канала.
-            //  В Хроме, Фаерфоксе такая нода дает выход на оба канала.
-            //  Стрим дает моно 1 канал, нода в режиме speaker должна сделать из него два канала
-            //  но в Сафари нет.
-            //  В сафари надо добавлять явно ChannelMergerNode или GainNode в этом случае.
-            newAudioNode = new MediaStreamAudioSourceNode(audioContext, {
-              mediaStream: stream,
-            });
-            currentNode.destination.forEach((entryDestination) => {
-              const connectionTarget = store
-                .chartNodes()
-                .find((entryNode) => entryNode.id === entryDestination.id);
-              if (connectionTarget?.audioNode) {
-                // DEBUG
-                console.log('Connect new audio node to: ', connectionTarget.audioNode);
-                newAudioNode.connect(
-                  connectionTarget.audioNode,
-                  entryDestination.outputIndex,
-                  entryDestination.inputIndex,
-                );
-              }
-            });
+          // We will recreate media stream and audio node because Chrome won't apply contrains without recreating stream
+          const stream = await mediaDevicesService.openUserMediaStream({
+            ...options.constraints,
+          });
+
+          if (!stream) {
+            throw new Error('Cannot create MedaiStream');
           }
 
-          patchState(store, (state) => {
-            return {
-              chartNodes: [
-                ...state.chartNodes.filter((entry) => {
-                  return entry.id !== model.id;
-                }),
-                new MediaStreamAudioSourceNodeChartModel(
-                  currentNode.id,
-                  { ...currentModel },
-                  newAudioNode,
-                  currentNode.destination,
-                ),
-              ],
-            };
+          // TODO
+          //  В Сафари некорректно работает upmix:
+          //  стрим из микрофонного входа создается с двумя channels,
+          //  но реально звук идет из одного левого канала.
+          //  В Хроме, Фаерфоксе такая нода дает выход на оба канала.
+          //  Стрим дает моно 1 канал, нода в режиме speaker должна сделать из него два канала
+          //  но в Сафари нет.
+          //  В сафари надо добавлять явно ChannelMergerNode или GainNode в этом случае.
+          const newAudioNode = new MediaStreamAudioSourceNode(audioContext, {
+            mediaStream: stream,
+          });
+
+          this.updateNodeOptions({
+            options: options,
+            audioNode: newAudioNode,
           });
 
         } catch (e) {
-          console.warn(`Cannot update node ${model.id}`, e);
+          console.warn(`Cannot update node ${options.id}`, e);
         }
       },
       /**

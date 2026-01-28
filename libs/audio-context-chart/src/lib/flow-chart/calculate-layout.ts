@@ -56,7 +56,7 @@ export function calculateFlowChartLayout({nodes, rankdir = 'LR'}: {nodes: AudioN
 
   // Накладываем в dagre graph узлы с размерами
   (nodes || []).forEach((entry) => {
-    const nodeTypeInfo = nodeTypesMap[entry.persistentData.type];
+    const nodeTypeInfo = nodeTypesMap[entry.options.type];
     const width = nodeTypeInfo.dimensions.width;
     const height = nodeTypeInfo.dimensions.height + heightOfNodeExtentionElements;
     graph.setNode(entry.id, {
