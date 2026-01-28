@@ -1,7 +1,7 @@
 import { AudioNodeType } from '../common/type';
-import { AudioNodePersistent } from '../common/persistent';
+import { AudioNodeOptions } from '../common/persistent';
 
-export interface MediaStreamAudioSourceNodePersistent extends AudioNodePersistent {
+export interface MediaStreamAudioSourceNodePersistent extends AudioNodeOptions {
   type: AudioNodeType.MediaStreamAudioSourceNode;
   constraints: MediaTrackConstraints;
 }

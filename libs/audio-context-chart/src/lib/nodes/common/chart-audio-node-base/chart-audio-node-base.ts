@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, model } from '@angular/core';
-import { AudioNodePersistent } from './../persistent';
+import { AudioNodeOptions } from './../persistent';
 import { IAudioContext } from 'standardized-audio-context';
 import { AudioNodeChartModel } from '../viewmodel';
 import { FlowChartStore } from '../../../flow-chart/store';

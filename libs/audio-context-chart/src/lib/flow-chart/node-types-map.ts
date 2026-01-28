@@ -6,7 +6,7 @@ import {
   MediaStreamAudioSourceNode,
   IAudioNode,
 } from 'standardized-audio-context';
-import { AudioNodePersistent } from '@ng-noisy-playground/audio-context-chart';
+import { AudioNodeOptions } from '@ng-noisy-playground/audio-context-chart';
 import { AudioDestinationNodeChartComponent } from '../nodes/audio-destination/audio-destination-node/audio-destination-node';
 
 export interface AudioNodeFactory {
@@ -15,7 +15,7 @@ export interface AudioNodeFactory {
     persistentData,
   }: {
     audioContext: IAudioContext;
-    persistentData: AudioNodePersistent;
+    persistentData: AudioNodeOptions;
   }): IAudioNode<IAudioContext>;
 }
 

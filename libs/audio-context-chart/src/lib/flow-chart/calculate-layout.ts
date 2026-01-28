@@ -1,10 +1,13 @@
-import { AudioNodePersistent } from '../nodes/common/persistent';
+import { AudioNodeOptions } from '../nodes/common/persistent';
 import { graphlib, layout } from '@dagrejs/dagre';
 import { nodeTypesMap } from './node-types-map';
 import { appNanoId } from '../utils/id';
 import { GraphRankDirection } from '../utils/graph';
+import { AudioNodeChartModel } from '../nodes/common/viewmodel';
 
-export function calculateFlowChartLayout({nodes, rankdir = 'LR'}: {nodes: AudioNodePersistent[]; rankdir?: GraphRankDirection}) {
+export type ChartPlacement = ReturnType<typeof calculateFlowChartLayout>['nodes'][number];
+
+export function calculateFlowChartLayout({nodes, rankdir = 'LR'}: {nodes: AudioNodeChartModel[]; rankdir?: GraphRankDirection}) {
   // Height of absolute elements that places out of node box
   const heightOfNodeExtentionElements = 8;
   const graph = new graphlib.Graph({
@@ -53,7 +56,7 @@ export function calculateFlowChartLayout({nodes, rankdir = 'LR'}: {nodes: AudioN
 
   // Накладываем в dagre graph узлы с размерами
   (nodes || []).forEach((entry) => {
-    const nodeTypeInfo = nodeTypesMap[entry.type];
+    const nodeTypeInfo = nodeTypesMap[entry.persistentData.type];
     const width = nodeTypeInfo.dimensions.width;
     const height = nodeTypeInfo.dimensions.height + heightOfNodeExtentionElements;
     graph.setNode(entry.id, {

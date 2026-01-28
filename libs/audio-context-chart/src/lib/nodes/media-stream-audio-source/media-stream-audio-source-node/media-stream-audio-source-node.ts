@@ -75,7 +75,6 @@ export class MediaStreamAudioSourceNodeChartComponent extends ChartAudioNodeBase
         type: AudioNodeType.MediaStreamAudioSourceNode,
         id: nodeData.id,
         constraints: $event,
-        destination: nodeData.persistentData.destination,
       });
       this.settingsOpen.set(false);
     } catch (e) {

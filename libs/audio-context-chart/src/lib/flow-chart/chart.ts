@@ -6,7 +6,7 @@ import {
 import {
   EFConnectionBehavior,
   EFConnectionType,
-  EFMarkerType, FConnectionContent, FCreateConnectionEvent, FFlowComponent,
+  EFMarkerType, FCreateConnectionEvent, FFlowComponent,
   FFlowModule, FReassignConnectionEvent,
 } from '@foblex/flow';
 import { nodeTypesMap } from './node-types-map';
@@ -14,7 +14,6 @@ import { NgComponentOutlet } from '@angular/common';
 import { FlowChartStore } from './store';
 import { FlowCard } from '../flow-card/flow-card';
 import { FlowChartControlPanel } from '../flow-chart-control-panel/flow-chart-control-panel';
-import { TuiButton } from '@taiga-ui/core';
 import { TUI_CONFIRM, TuiConfirmData } from '@taiga-ui/kit';
 import { TuiResponsiveDialogService } from '@taiga-ui/addon-mobile';
 import { AudioNodeType } from '../nodes/common/type';
@@ -22,7 +21,7 @@ import { appNanoId } from '../utils/id';
 
 @Component({
   selector: 'mx-chart',
-  imports: [FFlowModule, NgComponentOutlet, FlowCard, FlowChartControlPanel, FConnectionContent, TuiButton],
+  imports: [FFlowModule, NgComponentOutlet, FlowCard, FlowChartControlPanel],
   providers: [FlowChartStore],
   templateUrl: './chart.html',
   styleUrl: './chart.scss',
@@ -105,7 +104,6 @@ export class Chart {
           type: AudioNodeType.MediaStreamAudioSourceNode,
           id,
           constraints: {},
-          destination: [],
         },
         atChartPosition: {
           id,

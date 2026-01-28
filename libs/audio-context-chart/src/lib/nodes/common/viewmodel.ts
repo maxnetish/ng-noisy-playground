@@ -1,18 +1,20 @@
-import { AudioNodePersistent } from './persistent';
+import { AudioNodeOptions } from './persistent';
 import { IAudioContext, IAudioNode } from 'standardized-audio-context';
-
-// export interface AudioNodeChartModel {
-//   id: string;
-//   persistentData: AudioNodePersistent;
-//   audioNode?: IAudioNode<IAudioContext>;
-// }
+import { NodeDestinationInfo } from './connection';
 
 export abstract class AudioNodeChartModel {
+
+  destination: NodeDestinationInfo[] = [];
+
   constructor(
     public id: string,
-    public persistentData: AudioNodePersistent,
+    public persistentData: AudioNodeOptions,
     public audioNode?: IAudioNode<IAudioContext>,
+    destination?: NodeDestinationInfo[],
   ) {
+    if (destination) {
+      this.destination = destination;
+    }
   }
 
   abstract dispose(): void;

@@ -1,11 +1,6 @@
 import { AudioNodeType } from './type';
 
-export interface AudioNodePersistent {
+export interface AudioNodeOptions {
   id: string;
-  destination: {
-    id: string;
-    outputIndex: number;
-    inputIndex: number;
-  }[];
   type: AudioNodeType;
 }

@@ -18,7 +18,7 @@ import { AudioNodeType } from './../nodes/common/type';
 import { computed, effect, inject } from '@angular/core';
 import { MediaStreamAudioSourceNodePersistent } from '../nodes/media-stream-audio-source/persistent';
 import { NodeConnection } from '../nodes/common/connection';
-import { calculateFlowChartLayout } from './calculate-layout';
+import { calculateFlowChartLayout, ChartPlacement } from './calculate-layout';
 import { MediaDevicesService } from '@maxnetish/media-devices';
 import {
   IMinimalBaseAudioContextEventMap,
@@ -31,6 +31,7 @@ import {
   serializeToConnectionNestId,
 } from '../utils/connection-id';
 import { GraphRankDirection } from '../utils/graph';
+import { AudioNodeOptions } from '../nodes/common/persistent';
 
 export const CONTEXT_DESTINATION = 'CONTEXT_DESTINATION';
 
@@ -97,7 +98,6 @@ export const FlowChartStore = signalStore(
             CONTEXT_DESTINATION,
             {
               id: CONTEXT_DESTINATION,
-              destination: [],
               type: AudioNodeType.AudioDestinationNode,
             },
             audioContext.destination,
@@ -125,9 +125,12 @@ export const FlowChartStore = signalStore(
   withMethods((store) => {
     const mediaDevicesService = inject(MediaDevicesService);
     return {
+      addOrUpdateNode({nodeModel, placement}: {nodeModel: AudioNodeChartModel; placement?: ChartPlacement}) {
+
+      },
       async addMediaStreamAudioSourceNode({ model, atChartPosition }: {
           model: MediaStreamAudioSourceNodePersistent;
-          atChartPosition: ReturnType<typeof calculateFlowChartLayout>['nodes'][number];
+          atChartPosition: ChartPlacement;
         },
       ) {
         const audioContext = store.audioContext();
@@ -140,13 +143,6 @@ export const FlowChartStore = signalStore(
 
           const audioNode = new MediaStreamAudioSourceNode(audioContext, {
             mediaStream: stream,
-          });
-
-          model.destination.forEach((destinationEntry) => {
-            const targetNode = store.chartNodes().find((nodeEntry) => nodeEntry.id === destinationEntry.id);
-            if (targetNode?.audioNode) {
-              audioNode.connect(targetNode.audioNode, destinationEntry.outputIndex, destinationEntry.inputIndex);
-            }
           });
 
           const persistentData = {
@@ -191,13 +187,11 @@ export const FlowChartStore = signalStore(
           currentNode.persistentData as MediaStreamAudioSourceNodePersistent;
 
         if (currentNode.audioNode) {
-          const currentAudioNode =
-            currentNode.audioNode as MediaStreamAudioSourceNode<IAudioContext>;
-          (currentModel.destination || []).forEach((entry) => {
-            // currentAudioNode.disconnect(entry.outputIndex);
+          const currentAudioNode = currentNode.audioNode as MediaStreamAudioSourceNode<IAudioContext>;
+          (currentNode.destination || []).forEach((entry) => {
             // DEBUG
-            console.log('Disconnect audioNode...');
-            currentAudioNode.disconnect();
+            console.log('Disconnect audioNode at idx: ', entry.outputIndex);
+            currentAudioNode.disconnect(entry.outputIndex);
           });
         }
 
@@ -223,7 +217,7 @@ export const FlowChartStore = signalStore(
             newAudioNode = new MediaStreamAudioSourceNode(audioContext, {
               mediaStream: stream,
             });
-            model.destination.forEach((entryDestination) => {
+            currentNode.destination.forEach((entryDestination) => {
               const connectionTarget = store
                 .chartNodes()
                 .find((entryNode) => entryNode.id === entryDestination.id);
@@ -240,22 +234,18 @@ export const FlowChartStore = signalStore(
           }
 
           patchState(store, (state) => {
-            const currentNodeIndex = state.chartNodes.findIndex(
-              (entry) => entry.id === model.id,
-            );
-            const newChartNodes = [
-              ...state.chartNodes.slice(0, currentNodeIndex),
-              ...state.chartNodes.slice(currentNodeIndex + 1),
-            ];
-            newChartNodes.push(
-              new MediaStreamAudioSourceNodeChartModel(
-                currentNode.id,
-                { ...currentModel },
-                newAudioNode,
-              ),
-            );
             return {
-              chartNodes: newChartNodes,
+              chartNodes: [
+                ...state.chartNodes.filter((entry) => {
+                  return entry.id !== model.id;
+                }),
+                new MediaStreamAudioSourceNodeChartModel(
+                  currentNode.id,
+                  { ...currentModel },
+                  newAudioNode,
+                  currentNode.destination,
+                ),
+              ],
             };
           });
 
@@ -274,18 +264,8 @@ export const FlowChartStore = signalStore(
         }
 
         // Remove connections
-        nodeToRemove.persistentData.destination.forEach((dest) => {
-          const nodeToDisconnect = (store.chartNodes() || []).find((entry) => entry.id === dest.id);
-
-          if (!nodeToDisconnect) {
-            throw new Error(`Node ${dest.id} not found.`);
-          }
-
-          if (!nodeToDisconnect.audioNode) {
-            throw new Error(`Missed AudioNode in node ${dest.id}.`);
-          }
-
-          nodeToRemove.audioNode?.disconnect(nodeToDisconnect?.audioNode, dest.outputIndex, dest.inputIndex);
+        nodeToRemove.destination.forEach((dest) => {
+          nodeToRemove.audioNode?.disconnect(dest.outputIndex);
         });
 
         patchState(store, (state) => {
@@ -339,17 +319,14 @@ export const FlowChartStore = signalStore(
         patchState(store, (state) => {
           // We should update source node data
           const updatedSourceNode = sourceNodeModel.clone({
-            persistentData: {
-              ...sourceNodeModel.persistentData,
-              destination: [
-                ...sourceNodeModel.persistentData.destination,
-                {
-                  id: sinkNodeId,
-                  outputIndex: sourceOutputIndex,
-                  inputIndex: sinkInputIndex,
-                },
-              ],
-            },
+            destination: [
+              ...sourceNodeModel.destination,
+              {
+                id: sinkNodeId,
+                outputIndex: sourceOutputIndex,
+                inputIndex: sinkInputIndex,
+              },
+            ],
           });
 
           return {
@@ -412,14 +389,11 @@ export const FlowChartStore = signalStore(
         patchState(store, (state) => {
           // We should update source node data
           const updatedSourceNode = sourceNodeModel.clone({
-            persistentData: {
-              ...sourceNodeModel.persistentData,
-              destination: [
-                ...sourceNodeModel.persistentData.destination.filter((entry) => {
-                  return entry.outputIndex !== sourceOutputIndex;
-                }),
-              ],
-            },
+            destination: [
+              ...sourceNodeModel.destination.filter((entry) => {
+                return entry.outputIndex !== sourceOutputIndex;
+              }),
+            ],
           });
 
           return {
@@ -432,7 +406,7 @@ export const FlowChartStore = signalStore(
       autoLayout() {
         patchState(store, (state) => {
           const layout = calculateFlowChartLayout({
-            nodes: state.chartNodes.map((entry) => entry.persistentData),
+            nodes: state.chartNodes || [],
             rankdir: state.graphRankDirection,
           });
 
@@ -456,7 +430,7 @@ export const FlowChartStore = signalStore(
         const result: NodeConnection[] = [];
 
         store.chartNodes().forEach((entry) => {
-          (entry.persistentData.destination || []).forEach((oneDestination) => {
+          (entry.destination || []).forEach((oneDestination) => {
             result.push({
               output: {
                 outputNodeId: entry.id,

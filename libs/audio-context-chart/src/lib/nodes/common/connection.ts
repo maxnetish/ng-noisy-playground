@@ -11,3 +11,9 @@ export interface NodeConnection {
     inputId: string;
   };
 }
+
+export interface NodeDestinationInfo {
+  id: string;
+  outputIndex: number;
+  inputIndex: number;
+}
