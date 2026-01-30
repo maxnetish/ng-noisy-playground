@@ -1,0 +1,35 @@
+<div class="title-box">
+  <tui-chip size="s" iconStart="@tui.volume">
+    Gain
+  </tui-chip>
+  <button
+    iconStart="@tui.circle-x"
+    tuiIconButton
+    size="s"
+    appearance="action-grayscale"
+    type="button"
+    (click.stop)="deleteNode()"
+    title="Delete"
+  >
+    Delete
+  </button>
+</div>
+
+<div>
+  <tui-textfield
+    tuiTextfieldSize="s"
+  >
+    <input
+      tuiInputSlider
+      [max]="2"
+      [min]="0"
+      [tuiNumberFormat]="gainNumberFormat"
+      [formControl]="gainFormControl"
+    />
+    <input
+      tuiSlider
+      type="range"
+      [step]="0.01"
+    />
+  </tui-textfield>
+</div>

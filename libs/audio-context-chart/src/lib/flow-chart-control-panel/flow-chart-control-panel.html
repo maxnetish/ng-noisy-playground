@@ -49,6 +49,17 @@
   tuiButton
   size="s"
   appearance="secondary-grayscale"
+  iconStart="@tui.volume"
+  (click)="addGainNode.emit()"
+>
+  Add gain
+</button>
+
+<button
+  type="button"
+  tuiButton
+  size="s"
+  appearance="secondary-grayscale"
   iconStart="@tui.layout-list"
   (click)="store.autoLayout()"
 >

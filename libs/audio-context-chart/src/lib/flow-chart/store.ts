@@ -32,6 +32,8 @@ import {
 } from '../utils/connection-id';
 import { GraphRankDirection } from '../utils/graph';
 import { AudioNodeOptions } from '../nodes/common/persistent';
+import { TUI_CONFIRM, TuiConfirmData } from '@taiga-ui/kit';
+import { TuiResponsiveDialogService } from '@taiga-ui/addon-mobile';
 
 export const CONTEXT_DESTINATION = 'CONTEXT_DESTINATION';
 
@@ -124,6 +126,7 @@ export const FlowChartStore = signalStore(
 
   withMethods((store) => {
     const mediaDevicesService = inject(MediaDevicesService);
+    const dialogs = inject(TuiResponsiveDialogService);
     return {
       /**
        * Add new node and its positions
@@ -283,26 +286,57 @@ export const FlowChartStore = signalStore(
        * Removes node from chart by node id.
        */
       removeNode({ id }: { id: string }) {
-        const nodeToRemove = (store.chartNodes() || []).find((entry) => entry.id === id);
 
-        if (!nodeToRemove) {
-          throw new Error(`Node ${id} not found.`);
-        }
+        dialogs.open<boolean>(TUI_CONFIRM, {
+          label: 'Delete audio node?',
+          size: 's',
+          bar: true,
+          data: {
+            content: 'Will delete node and its connections.',
+            yes: 'Delete',
+            no: 'Cancel',
+          } as TuiConfirmData,
+        }).subscribe((confirm) => {
+          if (!confirm) {
+            return;
+          }
 
-        // Remove connections
-        nodeToRemove.destination.forEach((dest) => {
-          nodeToRemove.audioNode?.disconnect(dest.outputIndex);
+          const nodeToRemove = (store.chartNodes() || []).find((entry) => entry.id === id);
+
+          if (!nodeToRemove) {
+            throw new Error(`Node ${id} not found.`);
+          }
+
+          // Remove output connections
+          nodeToRemove.destination.forEach((dest) => {
+            nodeToRemove.audioNode?.disconnect(dest.outputIndex);
+          });
+
+          patchState(store, (state) => {
+            const updatedNodes = state.chartNodes
+              .filter((entry) => entry !== nodeToRemove)
+              .map((entry) => {
+                // Remove connections TO removing node
+                const updatedDestination = entry.destination
+                  .filter((entryDest) => {
+                    if (entryDest.id === nodeToRemove.id) {
+                      entry.audioNode?.disconnect(entryDest.outputIndex);
+                      return false;
+                    }
+                    return true;
+                  });
+                return entry.clone({
+                  destination: updatedDestination,
+                });
+              });
+            return {
+              chartNodes: updatedNodes,
+            };
+          });
+
+          // dispose
+          nodeToRemove.dispose();
         });
-
-        patchState(store, (state) => {
-          const updatedNodes = state.chartNodes.filter((entry) => entry !== nodeToRemove);
-          return {
-            chartNodes: updatedNodes,
-          };
-        });
-
-        // dispose
-        nodeToRemove.dispose();
       },
       /**
        * Establish new connect

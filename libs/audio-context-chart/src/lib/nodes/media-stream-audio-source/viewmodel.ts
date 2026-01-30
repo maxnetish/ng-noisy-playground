@@ -11,8 +11,7 @@ export class MediaStreamAudioSourceNodeChartModel extends AudioNodeChartModel {
     override audioNode?: IMediaStreamAudioSourceNode<IAudioContext>,
     destination?: NodeDestinationInfo[],
   ) {
-    super(id, options, audioNode);
-    this.destination = destination || [];
+    super(id, options, audioNode, destination);
   }
 
   dispose() {

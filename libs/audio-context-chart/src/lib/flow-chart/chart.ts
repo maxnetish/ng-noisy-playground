@@ -18,6 +18,7 @@ import { TUI_CONFIRM, TuiConfirmData } from '@taiga-ui/kit';
 import { TuiResponsiveDialogService } from '@taiga-ui/addon-mobile';
 import { AudioNodeType } from '../nodes/common/type';
 import { appNanoId } from '../utils/id';
+import { GainNodeChartModel } from '../nodes/gain/viewmodel';
 
 @Component({
   selector: 'mx-chart',
@@ -91,30 +92,65 @@ export class Chart {
   }
 
   protected handleAddSourceNode() {
+    const placement = this.defaultNewNodePlacement(AudioNodeType.MediaStreamAudioSourceNode);
+    const id = appNanoId();
+    this.store.addMediaStreamAudioSourceNode({
+      model: {
+        type: AudioNodeType.MediaStreamAudioSourceNode,
+        id,
+        constraints: {},
+      },
+      atChartPosition: {
+        ...placement,
+        id,
+      },
+    });
+  }
+
+  protected handleAddGainNode() {
+    const placement = this.defaultNewNodePlacement(AudioNodeType.GainNode);
+    const id = appNanoId();
+    const audioContext = this.store.audioContext();
+
+    if (!audioContext) {
+      throw new Error('Missing audio context');
+    }
+
+    const audioNode = audioContext.createGain();
+    const gainNodeChartModel = new GainNodeChartModel(
+      id,
+      {
+        id,
+        gain: audioNode.gain.value,
+        type: AudioNodeType.GainNode,
+      },
+      audioNode,
+    )
+
+    this.store.addNode({
+      nodeModel: gainNodeChartModel,
+      placement: {
+        ...placement,
+        id,
+      },
+    });
+  }
+
+  protected handleFlowLoaded($event: string) {
+  }
+
+  private defaultNewNodePlacement(type: AudioNodeType) {
     const boundingBox = this.flowComponentRef()?.getNodesBoundingBox();
-    const type = AudioNodeType.MediaStreamAudioSourceNode;
     const nodeDimentions = nodeTypesMap[type].dimensions;
 
     const x = (boundingBox?.x || 0);
     const y = (boundingBox?.y || 0) + (boundingBox?.height || 0) + 64;
 
-    const id = appNanoId();
-      this.store.addMediaStreamAudioSourceNode({
-        model: {
-          type: AudioNodeType.MediaStreamAudioSourceNode,
-          id,
-          constraints: {},
-        },
-        atChartPosition: {
-          id,
-          x,
-          y,
-          width: nodeDimentions.width,
-          height: nodeDimentions.height,
-        },
-      });
-  }
-
-  protected handleFlowLoaded($event: string) {
+    return {
+      x,
+      y,
+      width: nodeDimentions.width,
+      height: nodeDimentions.height,
+    };
   }
 }

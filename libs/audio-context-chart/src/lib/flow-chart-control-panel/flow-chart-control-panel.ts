@@ -30,6 +30,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class FlowChartControlPanel {
   readonly addSourceNode = output();
+  readonly addGainNode = output();
 
   protected readonly store = inject(FlowChartStore);
 

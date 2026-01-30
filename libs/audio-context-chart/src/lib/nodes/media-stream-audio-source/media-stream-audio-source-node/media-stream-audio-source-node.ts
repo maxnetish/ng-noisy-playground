@@ -1,13 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed, inject,
+  computed,
   model, signal,
 } from '@angular/core';
 import { ChartAudioNodeBase } from '../../common/chart-audio-node-base/chart-audio-node-base';
 import {
-  TUI_CONFIRM,
-  TuiChip, TuiFade, TuiConfirmData
+  TuiChip, TuiFade,
 } from '@taiga-ui/kit';
 import { TuiButton, TuiDialog } from '@taiga-ui/core';
 import { FormsModule } from '@angular/forms';
@@ -15,7 +14,6 @@ import { computedStreamTracks } from '@maxnetish/media-devices';
 import { MediaStreamTrackForm } from '../media-stream-track-form/media-stream-track-form';
 import { AudioNodeType } from '../../common/type';
 import { MediaStreamAudioSourceNodeChartModel } from '../viewmodel';
-import { TuiResponsiveDialogService } from '@taiga-ui/addon-mobile';
 
 @Component({
   imports: [
@@ -31,8 +29,6 @@ import { TuiResponsiveDialogService } from '@taiga-ui/addon-mobile';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MediaStreamAudioSourceNodeChartComponent extends ChartAudioNodeBase {
-  private readonly dialogs = inject(TuiResponsiveDialogService);
-
   protected readonly settingsOpen = model(false);
   protected readonly chosenMediaTrack = signal<MediaStreamTrack | undefined>(undefined);
 
@@ -101,23 +97,11 @@ export class MediaStreamAudioSourceNodeChartComponent extends ChartAudioNodeBase
   }
 
   protected deleteNode() {
-    this.dialogs.open<boolean>(TUI_CONFIRM, {
-      label: 'Delete node?',
-      size: 's',
-      bar: true,
-      data: {
-        content: 'Will delete node and its connections.',
-        yes: 'Delete',
-        no: 'Cancel',
-      } as TuiConfirmData,
-    }).subscribe((confirm) => {
-      const nodeData = this.nodeData();
-      if (confirm && nodeData) {
-        this.store.removeNode({
-          id: nodeData.id,
-        });
-      }
-    });
-
+    const nodeData = this.nodeData();
+    if (nodeData) {
+      this.store.removeNode({
+        id: nodeData.id,
+      });
+    }
   }
 }

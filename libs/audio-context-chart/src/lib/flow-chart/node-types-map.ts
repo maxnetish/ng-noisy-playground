@@ -8,6 +8,7 @@ import {
 } from 'standardized-audio-context';
 import { AudioNodeOptions } from '@ng-noisy-playground/audio-context-chart';
 import { AudioDestinationNodeChartComponent } from '../nodes/audio-destination/audio-destination-node/audio-destination-node';
+import { GainNodeChartComponent } from '../nodes/gain/gain-node/gain-node';
 
 export interface AudioNodeFactory {
   ({
@@ -52,4 +53,13 @@ export const nodeTypesMap: Record<
     numberOfInputs: 1,
     numberOfOutputs: 0,
   },
+  [AudioNodeType.GainNode]: {
+    component: GainNodeChartComponent,
+    dimensions: {
+      width: 200,
+      height: 100,
+    },
+    numberOfInputs: 1,
+    numberOfOutputs: 1,
+  }
 };
